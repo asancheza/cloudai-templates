@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How to use the CloudAI Templates catalog, CLI, configuration exports, and source-review process.">
+  <meta name="color-scheme" content="light dark"><title>Field guide - CloudAI Templates</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><script src="./theme.js"></script><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to guide</a>
+  <div class="announcement"><span>A field kit for the AI-native cloud engineer.</span><a href="./#catalog">Explore the catalog &nearr;</a></div>
+  <div class="page-shell">
+    <header class="site-header"><a class="brand" href="./">cloudai<span class="brand-suffix"> / templates</span></a><nav aria-label="Main navigation"><a href="./#catalog">Explore</a><a href="./#collections">Collections</a><a href="#main" aria-current="page">Docs</a><a href="https://github.com/asancheza/cloudai-templates">GitHub &nearr;</a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" aria-label="Switch color theme">&#9680;</button></div></header>
+    <main class="guide wrap" id="main">
+      <div class="eyebrow">THE FIELD GUIDE / LOCAL-FIRST BY DESIGN</div><h1>A toolkit you<br>can read first.</h1>
+      <p class="guide-lead">CloudAI Templates is an independent AI toolkit for DevOps, SRE, and infrastructure engineers: Linux, troubleshooting, datacenter, automation, networking, reliability, and cloud. It helps you discover skills, MCPs, agents, and runbooks, and generate reviewable files. It does not operate your systems.</p>
+      <h2 id="quickstart">Start from the checkout</h2>
+      <p>Use Node.js 22 or newer. The site, build, CLI, and Node tests have no third-party runtime dependencies. No npm package has been published as part of this local project.</p>
+      <pre><code>cd cloudai-templates
+npm test
+npm start
+# Open http://127.0.0.1:4173
+
+# No global installation required:
+node bin/cloudai.mjs search kubernetes
+node bin/cloudai.mjs search --category linux --type skill
+node bin/cloudai.mjs search --category datacenter
+node bin/cloudai.mjs search --provider aws --category finops
+node bin/cloudai.mjs show terraform
+node bin/cloudai.mjs collections</code></pre>
+      <p>Optionally run <code>npm link</code> from the checkout if you want the local <code>cloudai</code> command used in the homepage example. This links this CLI; it does not install catalog resources. The preview server serves a built snapshot; rebuild after editing source files.</p>
+      <h2 id="configuration">Generate, review, then merge</h2>
+      <p>Add config-ready MCPs to your selection on the web, choose a client, and inspect the preview. Or use the same generator from the CLI:</p>
+      <pre><code>node bin/cloudai.mjs config terraform,cloudflare-docs --client claude
+node bin/cloudai.mjs config terraform --client vscode --output review.mcp.json
+node bin/cloudai.mjs config grafana --client codex
+node bin/cloudai.mjs search --config-ready --json</code></pre>
+      <p>The CLI prints configuration to stdout by default and warnings to stderr. <code>--output</code> exclusively creates the named file with owner-only permissions; it refuses to overwrite an existing file or create missing parent directories. The web downloads a <code>.preview.json</code> or <code>.preview.toml</code> file, never active client settings.</p>
+      <table><thead><tr><th>Client format</th><th>Intended project location</th><th>Structure</th></tr></thead><tbody><tr><td>Claude Code</td><td><code>.mcp.json</code></td><td><code>mcpServers</code></td></tr><tr><td>Cursor</td><td><code>.cursor/mcp.json</code></td><td><code>mcpServers</code></td></tr><tr><td>VS Code / Copilot</td><td><code>.vscode/mcp.json</code></td><td><code>servers</code></td></tr><tr><td>Codex</td><td><code>.codex/config.toml</code></td><td><code>[mcp_servers."id"]</code></td></tr></tbody></table>
+      <p>These are format adapters for the recipes in the catalog, not a claim that every server was tested in every client. Remote servers may require a separate OAuth flow and client-specific support. Upstream-only entries deliberately have no generated config.</p>
+      <h3>Before enabling anything</h3>
+      <p>Review the upstream implementation, replace placeholders locally, choose the correct account/context, and use a least-privilege identity. Never commit tokens. Some upstream examples use unpinned package references: enabling them in a client can download and execute third-party code. Pin reviewed versions or immutable image digests before production use. Read-only flags are guardrails, not substitutes for IAM or RBAC.</p>
+      <h2 id="templates">Skills, agent briefs, and runbooks</h2>
+      <p>External skills link to their upstream bundles; we do not download or silently repackage them. Skills can depend on companion files, MCP servers, or organization authentication. Read their setup rather than copying only the visible skill file.</p>
+      <pre><code>node bin/cloudai.mjs export terraform-plan-review
+node bin/cloudai.mjs export terraform-plan-review --output SKILL.md
+node bin/cloudai.mjs export incident-commander --output incident-brief.md</code></pre>
+      <p>CloudAI-original templates can be previewed and downloaded, including Linux performance, systemd, storage pressure, Ansible review, SLOs, and datacenter triage. Skills include Agent Skills frontmatter; place them in your client's documented skill directory after review. The incident commander is a portable Markdown brief that must be adapted to a client's agent format. Runbooks are manual checklists. None is an enforcement mechanism.</p>
+      <h2 id="curation">Sources, not trust scores</h2>
+      <p>Every entry records a primary source or original local template, publisher, origin, upstream license, source-check date, prerequisites, permission implications, and caveats. Source checked means its primary source was inspected on that date. It does not mean a security audit, an installation test, a live integration test, or continued availability.</p>
+      <p>Vendor-maintained resources are published by their provider; project-maintained resources come from the named open-source project. Neither badge guarantees safety. Collections group related resources; they do not bulk-install or enable them. We do not invent stars, downloads, savings, or popularity rankings.</p>
+      <p>Metadata and original templates live in the <a href="./data/catalog.json">shared catalog JSON</a> and the <a href="https://github.com/asancheza/cloudai-templates">public repository</a>. Third-party resources retain their own licenses or hosted-service terms; this project's MIT license does not relicense upstream code. Descriptions here are original summaries, not copied source files.</p>
+      <p>Discovery used primary GitHub repositories, provider documentation, web search, and <a href="https://agentfinder.github.com">GitHub Agent Finder</a>. The catalog is a curated snapshot, not an automatically synchronized registry.</p>
+      <p>The self-hosted Inter typeface is by the Inter Project Authors and is distributed under the <a href="./Inter-LICENSE.txt">SIL Open Font License 1.1</a>. No external font service is contacted.</p>
+      <h2 id="contributing">Add a missing piece</h2>
+      <p>In your checkout, edit <code>data/catalog.json</code> and run <code>npm run check</code>. Use a stable ID and a direct primary-source URL. Check the real license, document authentication and potential mutations, and record the actual review date. Do not copy third-party content without the necessary permission and attribution.</p>
+      <p>Only add an MCP recipe after checking its current upstream setup. Never include real credentials, automatic approval lists, assumed read-only flags, or an endpoint guessed from another service. Add a focused generator test if the recipe requires a new transport or format feature.</p>
+      <h2 id="hosting">Static hosting, including GitHub Pages</h2>
+      <p><code>npm run build</code> creates <code>dist/</code> with relative asset paths and a <code>.nojekyll</code> file. Host that directory at a domain root or a project subpath. No backend, analytics service, cloud credentials, external fonts, or runtime API keys are needed.</p>
+      <p>A manual GitHub Pages workflow is included in the checkout. After you create a repository, enable Pages with GitHub Actions and dispatch the workflow. Creating a public repository and deploying are separate, explicit actions; neither is performed by building locally.</p>
+      <p><a class="button primary" href="./#catalog">Back to the catalog &rarr;</a></p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { searchResources, validateCatalog } from "../lib/catalog.js";
+import { generateConfig, clients } from "../lib/config.js";
+
+const catalog = JSON.parse(await readFile(new URL("../data/catalog.json", import.meta.url), "utf8"));
+const get = id => catalog.resources.find(resource => resource.id === id);
+
+test("catalog provenance, recipes, and collection references are valid", async () => {
+  assert.equal(validateCatalog(catalog), catalog);
+  for (const resource of catalog.resources.filter(item => item.contentPath)) {
+    const text = await readFile(new URL(`../${resource.contentPath}`, import.meta.url), "utf8");
+    assert.ok(text.length > 200, resource.id);
+  }
+});
+
+test("search intersects terms, provider, resource type, and workflow", () => {
+  assert.deepEqual(searchResources(catalog.resources, {
+    query: "  AWS   pricing ", type: "mcp", provider: "aws", category: "finops"
+  }).map(item => item.id), ["aws-pricing"]);
+  assert.equal(searchResources(catalog.resources, { query: "gke", provider: "azure" }).length, 0);
+});
+
+test("collection and config-ready filters never include link-only skills", () => {
+  const collection = catalog.collections.find(item => item.id === "infrastructure-review");
+  assert.deepEqual(searchResources(catalog.resources, { ids: collection.resources, configReady: true }).map(item => item.id), ["terraform"]);
+});
+
+test("the first catalog page exposes all AI component types, beginning with a readable skill", () => {
+  const firstPage = searchResources(catalog.resources).slice(0, 12);
+  assert.equal(firstPage[0].id, "linux-performance");
+  assert.deepEqual([...new Set(firstPage.map(resource => resource.type))].sort(), ["agent", "mcp", "runbook", "skill", "toolkit"]);
+  for (const category of ["linux", "datacenter", "troubleshooting"]) {
+    assert.ok(firstPage.some(resource => resource.categories.includes(category)), category);
+  }
+});
+
+test("catalog validation rejects duplicate IDs, broken references, unsafe paths, and invalid recipes", () => {
+  for (const mutate of [
+    copy => copy.resources.push(copy.resources[0]),
+    copy => copy.collections[0].resources.push("missing"),
+    copy => { copy.resources.find(item => item.contentPath).contentPath = "../private.md"; },
+    copy => { copy.resources[0].source = "javascript:alert(1)"; },
+    copy => { copy.resources[0].mcp.args = "shell command"; },
+    copy => { copy.resources[0].checkedAt = "2026-02-31"; },
+    copy => { copy.resources[0].featuredOrder = copy.resources[1].featuredOrder; }
+  ]) {
+    const copy = structuredClone(catalog);
+    mutate(copy);
+    assert.throws(() => validateCatalog(copy), /Invalid catalog/);
+  }
+});
+
+test("JSON adapters use the right client roots and transport fields", () => {
+  for (const client of ["claude", "cursor", "vscode"]) {
+    const config = JSON.parse(generateConfig([get("terraform"), get("cloudflare-docs")], client));
+    const root = client === "vscode" ? "servers" : "mcpServers";
+    assert.deepEqual(Object.keys(config), [root]);
+    assert.deepEqual(config[root].terraform.args, ["run", "-i", "--rm", "hashicorp/terraform-mcp-server:1.5.0"]);
+    assert.equal(config[root]["cloudflare-docs"].url, "https://docs.mcp.cloudflare.com/mcp");
+    assert.equal(config[root].terraform.type, client === "cursor" ? undefined : "stdio");
+    assert.equal(config[root]["cloudflare-docs"].type, client === "cursor" ? undefined : "http");
+  }
+});
+
+test("Codex preserves stdio arguments, literal environment placeholders, and remote URLs", () => {
+  const config = generateConfig([get("grafana"), get("cloudflare-docs")], "codex");
+  assert.match(config, /\[mcp_servers\."grafana"\]\ncommand = "uvx"\nargs = \["mcp-grafana"\]/);
+  assert.match(config, /\[mcp_servers\."grafana"\.env\]/);
+  assert.match(config, /"GRAFANA_SERVICE_ACCOUNT_TOKEN" = "REPLACE_WITH_SCOPED_TOKEN"/);
+  assert.match(config, /\[mcp_servers\."cloudflare-docs"\]\nurl = "https:\/\/docs\.mcp\.cloudflare\.com\/mcp"/);
+  assert.doesNotMatch(config, /mcpServers/);
+});
+
+test("all recipes export to all supported formats without changing catalog data", () => {
+  const before = JSON.stringify(catalog);
+  const recipes = catalog.resources.filter(resource => resource.mcp);
+  for (const client of Object.keys(clients)) {
+    const config = generateConfig(recipes, client);
+    assert.ok(config.endsWith("\n"));
+    if (client !== "codex") {
+      const servers = JSON.parse(config)[client === "vscode" ? "servers" : "mcpServers"];
+      assert.equal(Object.keys(servers).length, recipes.length);
+    }
+  }
+  assert.equal(JSON.stringify(catalog), before);
+});
+
+test("configuration generation fails explicitly for unsupported or ambiguous requests", () => {
+  assert.throws(() => generateConfig([], "claude"), /at least one/);
+  assert.throws(() => generateConfig([get("terraform-style")]), /no configuration recipe/);
+  assert.throws(() => generateConfig([get("terraform")], "unknown"), /Unknown client/);
+  assert.throws(() => generateConfig([get("terraform"), get("terraform")]), /Duplicate/);
+  assert.throws(() => generateConfig([get("terraform")], "toString"), /Unknown client/);
+});

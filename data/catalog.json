@@ -1,0 +1,597 @@
+{
+  "schemaVersion": 1,
+  "resources": [
+    {
+      "id": "kubernetes", "name": "Kubernetes MCP", "type": "mcp", "publisher": "Containers", "featuredOrder": 2,
+      "description": "Explore workloads, inspect events, and work with Kubernetes and OpenShift from your AI client.",
+      "providers": ["agnostic"], "categories": ["kubernetes"], "tags": ["kubectl", "openshift", "pods", "helm"],
+      "origin": "project", "source": "https://github.com/containers/kubernetes-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Node.js/npm and an explicitly selected kubeconfig context.",
+      "permissions": "Uses your kubeconfig identity. The basic recipe can expose write and sensitive-data operations; restrict RBAC before enabling.",
+      "notes": "The project now configures read_only and toolsets through TOML, not legacy CLI flags. Follow the upstream production setup. The recipe follows upstream's basic npx example and is not read-only.",
+      "mcp": { "transport": "stdio", "command": "npx", "args": ["-y", "kubernetes-mcp-server@latest"] }
+    },
+    {
+      "id": "terraform", "name": "Terraform MCP", "type": "mcp", "publisher": "HashiCorp", "featuredOrder": 17,
+      "description": "Look up providers and modules in the Terraform Registry, with optional HCP Terraform integration.",
+      "providers": ["agnostic"], "categories": ["iac"], "tags": ["terraform", "hcp", "modules", "providers"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/terraform-mcp-server",
+      "license": "MPL-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Docker running locally. This recipe is for public Registry access.",
+      "permissions": "No HCP token or Terraform state is passed by this recipe. Optional HCP features require separately scoped credentials and may modify workspaces.",
+      "notes": "Uses the versioned Docker image from upstream examples. Review its provenance; a version tag is not an immutable digest. HCP configuration is deliberately not included.",
+      "mcp": { "transport": "stdio", "command": "docker", "args": ["run", "-i", "--rm", "hashicorp/terraform-mcp-server:1.5.0"] }
+    },
+    {
+      "id": "grafana", "name": "Grafana MCP", "type": "mcp", "publisher": "Grafana Labs", "featuredOrder": 9,
+      "description": "Bring dashboards, Prometheus metrics, Loki logs, and incident context into one investigation.",
+      "providers": ["agnostic"], "categories": ["observability"], "tags": ["prometheus", "loki", "promql", "logs", "sre"],
+      "origin": "vendor", "source": "https://github.com/grafana/mcp-grafana",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx, a Grafana instance, and a scoped Grafana service-account token.",
+      "permissions": "Capabilities follow the service account. Write tools exist; use a read-scoped account and limit enabled tools.",
+      "notes": "Replace both placeholders locally. Do not commit the resulting token. SQL, run-panel-query, and other optional toolsets have additional requirements; see upstream.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["mcp-grafana"], "env": { "GRAFANA_URL": "https://YOUR_INSTANCE.grafana.net", "GRAFANA_SERVICE_ACCOUNT_TOKEN": "REPLACE_WITH_SCOPED_TOKEN" } }
+    },
+    {
+      "id": "aws-docs", "name": "AWS Documentation", "type": "mcp", "publisher": "AWS Labs", "featuredOrder": 15,
+      "description": "Search AWS documentation and read service guidance without handing over cloud credentials.",
+      "providers": ["aws"], "categories": ["iac", "security"], "tags": ["documentation", "architecture", "reference"],
+      "origin": "vendor", "source": "https://github.com/awslabs/mcp/tree/main/src/aws-documentation-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx, Python supported by the upstream package, and outbound documentation access.",
+      "permissions": "Documentation retrieval; the generated recipe contains no AWS account credentials.",
+      "notes": "Defaults to the global AWS documentation partition. Set AWS_DOCUMENTATION_PARTITION for another partition; inspect current upstream guidance.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["awslabs.aws-documentation-mcp-server@latest"], "env": { "FASTMCP_LOG_LEVEL": "ERROR", "AWS_DOCUMENTATION_PARTITION": "aws" } }
+    },
+    {
+      "id": "aws-pricing", "name": "AWS Pricing", "type": "mcp", "publisher": "AWS Labs",
+      "description": "Explore service prices and build cost estimates before provisioning infrastructure.",
+      "providers": ["aws"], "categories": ["finops"], "tags": ["pricing", "estimates", "cost", "budgets"],
+      "origin": "vendor", "source": "https://github.com/awslabs/mcp/tree/main/src/aws-pricing-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx and an AWS profile with the required Pricing API permissions.",
+      "permissions": "Reads pricing information using your AWS identity. Use the minimum pricing actions needed.",
+      "notes": "Replace the AWS profile placeholder. Prices are estimates, not your invoice or a savings guarantee.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["awslabs.aws-pricing-mcp-server@latest"], "env": { "AWS_PROFILE": "REPLACE_WITH_PROFILE", "AWS_REGION": "us-east-1", "FASTMCP_LOG_LEVEL": "ERROR" } }
+    },
+    {
+      "id": "aws-billing", "name": "AWS Billing & Cost", "type": "mcp", "publisher": "AWS Labs",
+      "description": "Investigate spend, budgets, and optimization opportunities using AWS billing context.",
+      "providers": ["aws"], "categories": ["finops"], "tags": ["cost-explorer", "budgets", "billing", "cost"],
+      "origin": "vendor", "source": "https://github.com/awslabs/mcp/tree/main/src/billing-cost-management-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx, Python 3.11+, and scoped AWS billing permissions.",
+      "permissions": "Can expose billing data and management tools according to IAM. Query APIs may incur charges.",
+      "notes": "Use a dedicated billing profile and review upstream tool permissions. This recipe does not enforce read-only access.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["awslabs.billing-cost-management-mcp-server@latest"], "env": { "AWS_PROFILE": "REPLACE_WITH_PROFILE", "AWS_REGION": "us-east-1", "FASTMCP_LOG_LEVEL": "ERROR" } }
+    },
+    {
+      "id": "aws-eks", "name": "Amazon EKS MCP", "type": "mcp", "publisher": "AWS Labs",
+      "description": "Inspect EKS clusters, diagnose workload issues, and correlate cluster and AWS infrastructure context.",
+      "providers": ["aws"], "categories": ["kubernetes", "observability"], "tags": ["eks", "pods", "iam", "cluster"],
+      "origin": "vendor", "source": "https://github.com/awslabs/mcp/tree/main/src/eks-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx, AWS credentials, EKS access entries and appropriate Kubernetes authorization.",
+      "permissions": "Uses the selected AWS identity and EKS access. IAM and Kubernetes RBAC remain the actual authorization boundaries.",
+      "notes": "The recipe omits the upstream opt-in --allow-write and --allow-sensitive-data-access flags. Still use a restricted identity and check the current upstream behavior.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["awslabs.eks-mcp-server@latest"], "env": { "AWS_PROFILE": "REPLACE_WITH_PROFILE", "AWS_REGION": "REPLACE_WITH_REGION", "FASTMCP_LOG_LEVEL": "ERROR" } }
+    },
+    {
+      "id": "aws-network", "name": "AWS Network MCP", "type": "mcp", "publisher": "AWS Labs",
+      "description": "Trace connectivity through VPCs, Transit Gateway, Cloud WAN, security groups, and flow logs.",
+      "providers": ["aws"], "categories": ["networking"], "tags": ["vpc", "transit-gateway", "dns", "flow-logs"],
+      "origin": "vendor", "source": "https://github.com/awslabs/mcp/tree/main/src/aws-network-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx and an AWS profile with the network/log inspection permissions described upstream.",
+      "permissions": "Upstream describes read-only network troubleshooting. Flow-log queries may expose sensitive metadata and incur costs.",
+      "notes": "Start with a bounded source, destination, region, and time window. Read-only tooling does not replace least-privilege IAM.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["awslabs.aws-network-mcp-server@latest"], "env": { "AWS_PROFILE": "REPLACE_WITH_PROFILE", "AWS_REGION": "REPLACE_WITH_REGION" } }
+    },
+    {
+      "id": "aws-cloudwatch", "name": "CloudWatch MCP", "type": "mcp", "publisher": "AWS Labs",
+      "description": "Query CloudWatch metrics and logs, explore alarms, and investigate service health.",
+      "providers": ["aws"], "categories": ["observability"], "tags": ["cloudwatch", "logs", "metrics", "alarms"],
+      "origin": "vendor", "source": "https://github.com/awslabs/mcp/tree/main/src/cloudwatch-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx, local execution, and an AWS profile scoped for CloudWatch telemetry.",
+      "permissions": "Uses AWS permissions for telemetry and available tools. Log queries can expose application data and incur charges.",
+      "notes": "Bound query ranges and use only required log groups. The generated recipe is not a read-only policy.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["awslabs.cloudwatch-mcp-server@latest"], "env": { "AWS_PROFILE": "REPLACE_WITH_PROFILE", "FASTMCP_LOG_LEVEL": "ERROR" } }
+    },
+    {
+      "id": "aws-iam", "name": "AWS IAM MCP", "type": "mcp", "publisher": "AWS Labs",
+      "description": "Inspect roles, reason about policies, and simulate permissions with AWS IAM context.",
+      "providers": ["aws"], "categories": ["security"], "tags": ["iam", "policies", "least-privilege", "identity"],
+      "origin": "vendor", "source": "https://github.com/awslabs/mcp/tree/main/src/iam-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Follow upstream setup with a dedicated IAM inspection identity.",
+      "permissions": "Write-capable IAM tooling includes access keys, roles, and policies. Identity privileges are security-critical.",
+      "notes": "Upstream-only setup: explicitly configure read-only mode and least-privilege IAM. No broad IAM configuration is generated here."
+    },
+    {
+      "id": "azure", "name": "Azure MCP", "type": "mcp", "publisher": "Microsoft",
+      "description": "Connect an AI client to Azure services for resource discovery, diagnostics, and operational workflows.",
+      "providers": ["azure"], "categories": ["iac", "observability"], "tags": ["azure", "resources", "monitor", "storage"],
+      "origin": "vendor", "source": "https://github.com/microsoft/mcp/tree/main/servers/Azure.Mcp.Server",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "Use the official Azure MCP setup for your client and authenticate with the intended tenant/subscription.",
+      "permissions": "Capabilities follow the Azure identity. Available tools can change resources; restrict Azure RBAC and tool access.",
+      "notes": "Setup remains upstream-only so tenant selection, package/runtime requirements, and authentication follow current Microsoft guidance."
+    },
+    {
+      "id": "aks", "name": "AKS MCP", "type": "mcp", "publisher": "Microsoft Azure",
+      "description": "Investigate AKS, cluster networking, and Azure Fleet with Kubernetes and Azure context.",
+      "providers": ["azure"], "categories": ["kubernetes", "networking"], "tags": ["aks", "fleet", "cilium", "hubble"],
+      "origin": "vendor", "source": "https://github.com/Azure/aks-mcp",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "A local, single-user subprocess with the Azure and Kubernetes CLIs required by upstream.",
+      "permissions": "Calling tools is equivalent to using the server identity's CLI privileges. Access-level flags are guardrails, not isolation.",
+      "notes": "Do not expose as a shared remote service. Current upstream supports local execution only. Follow its supported setup and restricted-identity guidance."
+    },
+    {
+      "id": "cloud-run", "name": "Cloud Run MCP", "type": "mcp", "publisher": "Google Cloud",
+      "description": "Deploy applications to Cloud Run and inspect services from an MCP-compatible coding assistant.",
+      "providers": ["gcp"], "categories": ["delivery"], "tags": ["cloud-run", "serverless", "deploy", "containers"],
+      "origin": "vendor", "source": "https://github.com/GoogleCloudPlatform/cloud-run-mcp",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Node.js/npm and Google Cloud authentication following upstream prerequisites.",
+      "permissions": "Write-capable deployment tools use your Google Cloud identity and can create billable resources.",
+      "notes": "Confirm the Google Cloud project and region before any tool call. This recipe does not restrict deployment access.",
+      "mcp": { "transport": "stdio", "command": "npx", "args": ["-y", "@google-cloud/cloud-run-mcp"] }
+    },
+    {
+      "id": "database-toolbox", "name": "MCP Toolbox for Databases", "type": "mcp", "publisher": "Google",
+      "description": "Expose database tools for Cloud SQL, AlloyDB, PostgreSQL, and other supported data systems.",
+      "providers": ["gcp", "agnostic"], "categories": ["databases"], "tags": ["sql", "postgresql", "alloydb", "cloud-sql"],
+      "origin": "vendor", "source": "https://github.com/googleapis/mcp-toolbox",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Choose a database integration and define authentication and allowed queries using upstream documentation.",
+      "permissions": "Database privileges and configured tools determine data access and write capability. Queries may be billable.",
+      "notes": "Formerly googleapis/genai-toolbox. No generic database credentials or unrestricted SQL recipe are generated."
+    },
+    {
+      "id": "cloudflare-docs", "name": "Cloudflare Documentation", "type": "mcp", "publisher": "Cloudflare",
+      "description": "Search current Cloudflare documentation for Workers, networking, and platform services.",
+      "providers": ["cloudflare"], "categories": ["networking", "delivery"], "tags": ["workers", "documentation", "edge"],
+      "origin": "vendor", "source": "https://github.com/cloudflare/mcp-server-cloudflare",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "An MCP client supporting remote Streamable HTTP.",
+      "permissions": "Documentation search. No Cloudflare account credentials are included.",
+      "notes": "Uses the current /mcp endpoint. Retired /sse endpoints return errors; do not use old examples.",
+      "mcp": { "transport": "http", "url": "https://docs.mcp.cloudflare.com/mcp" }
+    },
+    {
+      "id": "cloudflare-api", "name": "Cloudflare API MCP", "type": "mcp", "publisher": "Cloudflare",
+      "description": "Explore and operate Cloudflare services through its broad API-oriented MCP server.",
+      "providers": ["cloudflare"], "categories": ["networking", "security", "delivery"], "tags": ["dns", "workers", "edge", "api"],
+      "origin": "vendor", "source": "https://github.com/cloudflare/mcp",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Remote MCP support and authentication using the official client flow.",
+      "permissions": "Broad, potentially write-capable Cloudflare API access within authorized scopes.",
+      "notes": "Authenticate separately and restrict account scopes. Generating this file does not sign in or grant access.",
+      "mcp": { "transport": "http", "url": "https://mcp.cloudflare.com/mcp" }
+    },
+    {
+      "id": "github", "name": "GitHub MCP", "type": "mcp", "publisher": "GitHub",
+      "description": "Bring repositories, pull requests, GitHub Actions, and delivery context into infrastructure work.",
+      "providers": ["agnostic"], "categories": ["delivery", "security"], "tags": ["github-actions", "ci", "cd", "pull-requests"],
+      "origin": "vendor", "source": "https://github.com/github/github-mcp-server",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "Follow the official local or remote setup and choose repository-scoped permissions.",
+      "permissions": "Can read private code or modify repository data according to token scopes and enabled toolsets.",
+      "notes": "Use upstream read-only/toolset controls where appropriate. Authentication and enterprise-host choices remain upstream-only."
+    },
+    {
+      "id": "argocd", "name": "Argo CD MCP", "type": "mcp", "publisher": "Argo Project Labs",
+      "description": "Inspect application health, sync state, resource trees, and GitOps deployment context.",
+      "providers": ["agnostic"], "categories": ["delivery", "kubernetes"], "tags": ["argocd", "gitops", "sync", "applications"],
+      "origin": "project", "source": "https://github.com/argoproj-labs/mcp-for-argocd",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Node.js/npm, an Argo CD endpoint, and an appropriately scoped API token.",
+      "permissions": "Upstream includes sync, create, update, and delete tools. Use a read-scoped Argo CD account for inspection.",
+      "notes": "Replace placeholders locally. Configuration does not enforce read-only access and does not bypass Argo CD RBAC.",
+      "mcp": { "transport": "stdio", "command": "npx", "args": ["-y", "argocd-mcp@latest", "stdio"], "env": { "ARGOCD_BASE_URL": "https://YOUR_ARGOCD_HOST", "ARGOCD_API_TOKEN": "REPLACE_WITH_SCOPED_TOKEN" } }
+    },
+    {
+      "id": "pulumi", "name": "Pulumi MCP", "type": "mcp", "publisher": "Pulumi",
+      "description": "Query stacks, explore resources, look up provider schemas, and inspect policy results.",
+      "providers": ["agnostic"], "categories": ["iac"], "tags": ["pulumi", "stacks", "registry", "policy"],
+      "origin": "vendor", "source": "https://www.pulumi.com/docs/ai/guides/set-up-mcp-server/",
+      "license": "Hosted service terms", "checkedAt": "2026-12-22",
+      "requirements": "A remote-MCP-capable client and a Pulumi account; authenticate using the upstream flow.",
+      "permissions": "Resource access follows the Pulumi token. Review optional agent/Neo tools and their distinct capabilities.",
+      "notes": "Hosted service, not a locally vendored open-source component. Review service terms and data handling before connecting.",
+      "mcp": { "transport": "http", "url": "https://mcp.ai.pulumi.com/mcp" }
+    },
+    {
+      "id": "google-cloud-operator", "name": "Google Cloud Operator", "type": "skill", "publisher": "Google",
+      "description": "Delegate Google Cloud design, operations, incident, and cost questions to the cloud operator workflow.",
+      "providers": ["gcp"], "categories": ["iac", "observability"], "tags": ["google-cloud", "operations", "architecture"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/cloud-operator",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "The upstream google-cloud-operator MCP server, organization context, and authentication.",
+      "permissions": "Delegates through the user's Google Cloud organization and identity; may propose or carry out cloud operations.",
+      "notes": "Not a standalone prompt. Review the complete skill bundle, companion references, and organization setup upstream."
+    },
+    {
+      "id": "gcp-terraform", "name": "Terraform on Google Cloud", "type": "skill", "publisher": "Google", "featuredOrder": 14,
+      "description": "Guide Google Cloud provisioning with Terraform, remote state, and least-privilege IAM.",
+      "providers": ["gcp"], "categories": ["iac"], "tags": ["terraform", "gcs", "state", "iam"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/google-cicd-terraform",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "An Agent Skills-capable client; inspect upstream companion files and Google Cloud prerequisites.",
+      "permissions": "The skill supplies instructions; actual Terraform or cloud operations use the executing client's identity.",
+      "notes": "Link-only entry: install the complete upstream bundle, not just a copied SKILL.md."
+    },
+    {
+      "id": "gke-troubleshooting", "name": "GKE Workload Troubleshooting", "type": "skill", "publisher": "Google",
+      "description": "Investigate unhealthy Google Kubernetes Engine workloads with provider-specific operational guidance.",
+      "providers": ["gcp"], "categories": ["kubernetes", "observability"], "tags": ["gke", "pods", "incidents", "sre"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/gke-workload-troubleshooting",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Read the upstream skill bundle and its required Google Cloud tools and permissions.",
+      "permissions": "Investigation may access cluster events and logs. Any commands run with the client's existing cloud/RBAC identity.",
+      "notes": "Confirm cluster, namespace, and time window. Do not treat instructions as an access-control boundary."
+    },
+    {
+      "id": "gke-cost", "name": "GKE Cost Optimization", "type": "skill", "publisher": "Google",
+      "description": "Review GKE utilization and cost tradeoffs before changing capacity or workload placement.",
+      "providers": ["gcp"], "categories": ["finops", "kubernetes"], "tags": ["gke", "cost", "rightsizing", "capacity"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/gke-cost-optimization",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "The complete upstream skill bundle and relevant GKE utilization/billing context.",
+      "permissions": "Analysis can expose billing and workload information. Changes require separately approved cloud permissions.",
+      "notes": "Cost recommendations are not verified savings. Preserve workload reliability and disruption budgets."
+    },
+    {
+      "id": "gke-networking", "name": "GKE Networking", "type": "skill", "publisher": "Google",
+      "description": "Work through GKE network architecture and troubleshooting with Google Cloud-specific context.",
+      "providers": ["gcp"], "categories": ["networking", "kubernetes"], "tags": ["gke", "vpc", "services", "dns"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/gke-networking",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Read the upstream bundle, reference files, and tool prerequisites.",
+      "permissions": "Network and Kubernetes operations inherit the executing client's identity and permissions.",
+      "notes": "Inspect the full upstream instructions before use. CloudAI does not execute or repackage this skill."
+    },
+    {
+      "id": "azure-cost", "name": "Azure Cost Management", "type": "skill", "publisher": "Microsoft Learn", "featuredOrder": 16,
+      "description": "Bring Azure cost-management documentation and service-specific guidance into your agent workflow.",
+      "providers": ["azure"], "categories": ["finops"], "tags": ["cost", "budgets", "billing", "azure"],
+      "origin": "vendor", "source": "https://github.com/MicrosoftDocs/Agent-Skills/tree/main/skills/azure-cost-management",
+      "license": "CC-BY-4.0", "checkedAt": "2026-12-22",
+      "requirements": "An Agent Skills-capable client and any documentation tools required by the upstream bundle.",
+      "permissions": "Documentation guidance is not itself a billing connection. Cloud queries require separately authorized Azure access.",
+      "notes": "This entry links to upstream content rather than redistributing it. Preserve upstream attribution if you reuse its material."
+    },
+    {
+      "id": "azure-networking", "name": "Azure Networking", "type": "skill", "publisher": "Microsoft Learn",
+      "description": "Find Azure networking guidance for infrastructure design and operational investigation.",
+      "providers": ["azure"], "categories": ["networking"], "tags": ["vnet", "dns", "private-link", "routing"],
+      "origin": "vendor", "source": "https://github.com/MicrosoftDocs/Agent-Skills/tree/main/skills/azure-networking",
+      "license": "CC-BY-4.0", "checkedAt": "2026-12-22",
+      "requirements": "Inspect the upstream skill and documentation-tool prerequisites.",
+      "permissions": "Any cloud tools used alongside the skill inherit the client's Azure identity.",
+      "notes": "Link-only resource; no Azure account is connected by browsing or exporting a catalog configuration."
+    },
+    {
+      "id": "azure-monitor", "name": "Azure Monitor", "type": "skill", "publisher": "Microsoft Learn",
+      "description": "Use Azure Monitor service guidance for telemetry, logs, metrics, and alerting workflows.",
+      "providers": ["azure"], "categories": ["observability"], "tags": ["kql", "logs", "metrics", "alerts"],
+      "origin": "vendor", "source": "https://github.com/MicrosoftDocs/Agent-Skills/tree/main/skills/azure-monitor",
+      "license": "CC-BY-4.0", "checkedAt": "2026-12-22",
+      "requirements": "Read the upstream skill bundle and its documentation/tool dependencies.",
+      "permissions": "Accessing real logs requires separately scoped Azure permissions; queries can expose application data.",
+      "notes": "Documentation skill, not an installed Azure Monitor MCP server."
+    },
+    {
+      "id": "terraform-style", "name": "Terraform Style Guide", "type": "skill", "publisher": "HashiCorp", "featuredOrder": 13,
+      "description": "Apply structured Terraform authoring guidance to modules, naming, and configuration layout.",
+      "providers": ["agnostic"], "categories": ["iac"], "tags": ["terraform", "hcl", "modules", "standards"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/agent-skills/tree/main/plugins/terraform/skills/terraform-style-guide",
+      "license": "MPL-2.0", "checkedAt": "2026-12-22",
+      "requirements": "An Agent Skills-compatible client and the upstream skill's companion files.",
+      "permissions": "Authoring guidance; file edits and Terraform commands depend on the client's permissions.",
+      "notes": "Do not assume formatting or style compliance proves that an infrastructure change is safe."
+    },
+    {
+      "id": "terraform-test", "name": "Terraform Testing", "type": "skill", "publisher": "HashiCorp",
+      "description": "Build focused Terraform tests and reason about module validation and test workflows.",
+      "providers": ["agnostic"], "categories": ["iac", "delivery"], "tags": ["terraform", "tests", "modules", "ci"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/agent-skills/tree/main/plugins/terraform/skills/terraform-test",
+      "license": "MPL-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Upstream skill bundle and a compatible Terraform version.",
+      "permissions": "Terraform tests may create real infrastructure depending on test configuration and credentials.",
+      "notes": "Review test run modes and costs. Tests are not automatically sandboxed."
+    },
+    {
+      "id": "terraform-policy", "name": "Terraform Policy", "type": "skill", "publisher": "HashiCorp",
+      "description": "Bring policy-as-code guidance into Terraform governance and infrastructure review.",
+      "providers": ["agnostic"], "categories": ["iac", "security"], "tags": ["terraform", "policy", "governance", "sentinel"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/agent-skills/tree/main/plugins/terraform/skills/terraform-policy",
+      "license": "MPL-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Read the upstream skill and the applicable policy runtime prerequisites.",
+      "permissions": "Policy authoring is separate from enforcement. Any publishing or cloud operations require explicit authorization.",
+      "notes": "Generated policy needs review and tests; its presence does not establish compliance."
+    },
+    {
+      "id": "aws-toolkit", "name": "Agent Toolkit for AWS", "type": "toolkit", "publisher": "AWS", "featuredOrder": 7,
+      "description": "AWS-supported plugins, skills, rules, and MCP integration for cloud engineering workflows.",
+      "providers": ["aws"], "categories": ["iac", "delivery", "security"], "tags": ["plugins", "aws-core", "agents", "architecture"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "Choose the official integration for your client; runtime/API features have separate authentication prerequisites.",
+      "permissions": "AWS MCP features can call APIs and execute scripts with the authenticated AWS identity.",
+      "notes": "A toolkit is not one universal MCP config. Follow upstream's per-client plugin and skill installation instructions."
+    },
+    {
+      "id": "docker-gateway", "name": "Docker MCP Gateway", "type": "toolkit", "publisher": "Docker",
+      "description": "Manage containerized MCP servers and expose selected tools through Docker's gateway.",
+      "providers": ["agnostic"], "categories": ["delivery", "security"], "tags": ["docker", "gateway", "containers", "mcp"],
+      "origin": "vendor", "source": "https://github.com/docker/mcp-gateway",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "Docker and the gateway's documented installation and server-selection setup.",
+      "permissions": "Docker access and selected server credentials carry significant authority. Containerization alone does not make tools trustworthy.",
+      "notes": "No gateway or catalog server is enabled automatically. Inspect each selected server and its mounts, secrets, and network access."
+    },
+    {
+      "id": "terraform-plan-review", "name": "Infrastructure Plan Review", "type": "skill", "publisher": "CloudAI Templates", "featuredOrder": 1,
+      "description": "Review Terraform or OpenTofu plans for replacements, blast radius, drift, and missing evidence before apply.",
+      "providers": ["agnostic"], "categories": ["iac", "security"], "tags": ["terraform", "opentofu", "plan", "review"],
+      "origin": "original", "contentPath": "templates/terraform-plan-review.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "A sanitized plan and change intent. No MCP dependency; export as SKILL.md for a compatible client.",
+      "permissions": "Instructions only. Does not grant access or enforce a runtime policy; never authorizes apply.",
+      "notes": "Original CloudAI content. Review the file before manually adding it to your client's skill directory."
+    },
+    {
+      "id": "incident-commander", "name": "Incident Commander", "type": "agent", "publisher": "CloudAI Templates", "featuredOrder": 3,
+      "description": "A bounded incident-investigation brief that separates observations, hypotheses, and approved mitigations.",
+      "providers": ["agnostic"], "categories": ["troubleshooting", "observability", "reliability"], "tags": ["oncall", "incident", "sre", "triage", "linux", "datacenter"],
+      "origin": "original", "contentPath": "templates/incident-commander.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "A scoped incident, UTC time window, and sanitized evidence. Adapt the brief to your client's agent format.",
+      "permissions": "Read-first instructions, not an executable agent or permission boundary. Changes always require explicit approval.",
+      "notes": "Exported as a portable Markdown brief, not as a claimed universally compatible agent configuration."
+    },
+    {
+      "id": "kubernetes-triage", "name": "Kubernetes On-call Triage", "type": "runbook", "publisher": "CloudAI Templates", "featuredOrder": 6,
+      "description": "Walk from context confirmation to events, workload state, scheduling, and a concise incident handoff.",
+      "providers": ["agnostic"], "categories": ["kubernetes", "observability"], "tags": ["kubectl", "oncall", "pods", "runbook"],
+      "origin": "original", "contentPath": "templates/kubernetes-triage.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "kubectl and a read-scoped identity. Substitute context, namespace, and pod placeholders manually.",
+      "permissions": "The runbook proposes read operations. Pod output and logs may still expose sensitive application data.",
+      "notes": "No commands run when this runbook is viewed or exported. Stop before any restart, deletion, exec, or mutation."
+    },
+    {
+      "id": "network-path", "name": "Cloud Network Path", "type": "runbook", "publisher": "CloudAI Templates", "featuredOrder": 18,
+      "description": "Trace a failed connection across DNS, routing, policy, load balancers, and service endpoints.",
+      "providers": ["agnostic"], "categories": ["networking", "kubernetes"], "tags": ["dns", "routing", "private-link", "connectivity"],
+      "origin": "original", "contentPath": "templates/network-path.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "Known source/destination, protocol/port, recent failure time, and permission to inspect the relevant systems.",
+      "permissions": "Investigation checklist only. Packet capture, active probing, and policy changes require separate authorization.",
+      "notes": "Distinguish observed path evidence from inferred configuration. Do not weaken network policies to test a hypothesis."
+    },
+    {
+      "id": "netbox", "name": "NetBox MCP", "type": "mcp", "publisher": "NetBox Labs", "featuredOrder": 5,
+      "description": "Query datacenter inventory, devices, racks, prefixes, IPAM utilization, and change history.",
+      "providers": ["onprem", "agnostic"], "categories": ["datacenter", "networking"], "tags": ["netbox", "dcim", "ipam", "racks", "inventory"],
+      "origin": "vendor", "source": "https://github.com/netboxlabs/netbox-mcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "uv/uvx, a NetBox instance, and a dedicated read-only API token.",
+      "permissions": "Upstream exposes read-only inventory tools. Topology, addresses, and change history are still sensitive operational data.",
+      "notes": "Uses the published package supported by upstream. Keep TLS verification enabled and restrict the NetBox token's object permissions.",
+      "mcp": { "transport": "stdio", "command": "uvx", "args": ["netbox-mcp-server"], "env": { "NETBOX_URL": "https://YOUR_NETBOX_HOST", "NETBOX_TOKEN": "REPLACE_WITH_READ_ONLY_TOKEN" } }
+    },
+    {
+      "id": "netdata", "name": "Netdata MCP", "type": "mcp", "publisher": "Netdata",
+      "description": "Investigate Linux hosts, metrics, processes, logs, network connections, and infrastructure anomalies.",
+      "providers": ["agnostic", "onprem"], "categories": ["linux", "observability", "troubleshooting"], "tags": ["netdata", "performance", "processes", "metrics", "sre"],
+      "origin": "vendor", "source": "https://github.com/netdata/netdata/blob/master/docs/netdata-ai/mcp/README.md",
+      "license": "GPL-3.0 repository; Cloud service terms apply separately", "checkedAt": "2026-12-22",
+      "requirements": "An existing Netdata Agent/Parent or Cloud deployment and the corresponding authenticated MCP setup.",
+      "permissions": "Can expose host telemetry, journals, process and connection details, and available live functions. Restrict identity and returned data.",
+      "notes": "Follow upstream's local or Cloud authentication instructions. No unauthenticated listener, guessed host, or broad monitoring token is generated."
+    },
+    {
+      "id": "ansible-mcp", "name": "Ansible Developer MCP", "type": "mcp", "publisher": "Ansible",
+      "description": "Discover collections, inspect plugin documentation, generate playbooks, and work with Ansible skills.",
+      "providers": ["agnostic", "onprem"], "categories": ["automation", "linux", "datacenter"], "tags": ["ansible", "inventory", "playbooks", "collections", "fleet"],
+      "origin": "project", "source": "https://ansible.github.io/vscode-ansible/ai/mcp-server/",
+      "license": "MIT (ansible/vscode-ansible repository)", "checkedAt": "2026-12-22",
+      "requirements": "The standalone MCP bundle or official plugin, Node.js 20+, and Python with ansible-core; optional tools have additional prerequisites.",
+      "permissions": "Scaffolding and tool/collection installation can write locally. Any subsequent playbook execution inherits inventory and credential privileges.",
+      "notes": "Upstream-only setup: the official server is bundled with Ansible developer tooling, not an assumed ansible-mcp-server package."
+    },
+    {
+      "id": "debian-triage", "name": "Debian Linux Triage", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Work through Debian incidents using systemd, journalctl, apt/dpkg, and AppArmor-aware guidance.",
+      "providers": ["agnostic"], "categories": ["linux", "troubleshooting"], "tags": ["debian", "ubuntu", "apt", "systemd", "apparmor"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/debian-linux-triage",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "A compatible skills client; adapt the skill's input placeholders to your client and confirm the Linux distribution.",
+      "permissions": "The skill can recommend remediation commands. Package, service, and policy operations require separate approval and OS privileges.",
+      "notes": "Community-contributed guidance, not a Debian support guarantee. Review every proposed command and distro/version assumption."
+    },
+    {
+      "id": "fedora-triage", "name": "Fedora Linux Triage", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Triage Fedora service and package issues with systemd, dnf, SELinux, and firewalld context.",
+      "providers": ["agnostic"], "categories": ["linux", "troubleshooting"], "tags": ["fedora", "rhel", "dnf", "selinux", "systemd"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/fedora-linux-triage",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "A compatible skills client; confirm Fedora release and review upstream input placeholders.",
+      "permissions": "Instructions can propose system changes. Never disable SELinux or firewall controls as a shortcut to diagnosis.",
+      "notes": "Do not assume all Fedora instructions apply unchanged to RHEL or its derivatives."
+    },
+    {
+      "id": "devops-rollout", "name": "DevOps Rollout Planning", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Prepare preflight checks, staged deployment, verification signals, rollback limits, and communications.",
+      "providers": ["agnostic"], "categories": ["delivery", "reliability", "automation"], "tags": ["devops", "rollout", "rollback", "change", "release"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/devops-rollout-plan",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "A scoped change, target environment, dependencies, impact limits, and a compatible skills client.",
+      "permissions": "Planning guidance only. A generated rollout plan is not approval to deploy or roll back.",
+      "notes": "Review environment-specific commands and recovery assumptions before any execution."
+    },
+    {
+      "id": "devops-agent", "name": "DevOps Expert", "type": "agent", "publisher": "Awesome Copilot community",
+      "description": "A Copilot agent definition covering plan, build, test, release, deploy, operate, and monitor workflows.",
+      "providers": ["agnostic"], "categories": ["automation", "delivery", "reliability"], "tags": ["devops", "agent", "ci", "cd", "operations"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/blob/main/agents/devops-expert.agent.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "GitHub Copilot custom-agent support; other clients require manual format/tool mapping.",
+      "permissions": "The upstream agent requests editing, terminal, and task tools. Review the tool allowlist before enabling it.",
+      "notes": "This is an actual upstream Copilot agent definition, not a claim of universal agent-format compatibility."
+    },
+    {
+      "id": "platform-sre-agent", "name": "Platform SRE for Kubernetes", "type": "agent", "publisher": "Awesome Copilot community",
+      "description": "An SRE-oriented Copilot agent for reliability, safe rollouts, recovery planning, and Kubernetes operations.",
+      "providers": ["agnostic"], "categories": ["reliability", "kubernetes", "troubleshooting"], "tags": ["sre", "agent", "slo", "rollback", "platform"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/blob/main/agents/platform-sre-kubernetes.agent.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "GitHub Copilot custom-agent support and explicit production/change constraints.",
+      "permissions": "Upstream requests code editing and terminal access. Instructions do not enforce RBAC or approval boundaries.",
+      "notes": "Keep SLO, disruption budget, deployment scope, and rollback limitations explicit."
+    },
+    {
+      "id": "maas-provisioning", "name": "Bare-metal Provisioning with MAAS", "type": "skill", "publisher": "NVIDIA DeepOps",
+      "description": "Use the DeepOps MAAS workflow to manage bare-metal lifecycle and map machines into Ansible inventory.",
+      "providers": ["onprem"], "categories": ["datacenter", "automation", "linux"], "tags": ["maas", "pxe", "bare-metal", "ansible", "gpu"],
+      "origin": "vendor", "source": "https://github.com/NVIDIA/deepops/tree/master/skills/provision-with-maas",
+      "license": "BSD-3-Clause", "checkedAt": "2026-12-22",
+      "requirements": "A prepared DeepOps checkout/control machine, a supported MAAS controller, authorized target inventory, and upstream prerequisites.",
+      "permissions": "Destructive: deployment can release machines and erase their installed OS. Power, PXE, DHCP, and lifecycle changes require explicit authorization.",
+      "notes": "Read the complete upstream preconditions. Never deploy based on a guessed host list or use a production provisioning VLAN without approval."
+    },
+    {
+      "id": "nvidia-network-triage", "name": "NVIDIA Network Operator Triage", "type": "skill", "publisher": "NVIDIA",
+      "description": "Investigate SR-IOV, RDMA, OFED, NIC configuration, and Network Operator failures in Kubernetes.",
+      "providers": ["onprem", "agnostic"], "categories": ["datacenter", "networking", "troubleshooting"], "tags": ["nvidia", "rdma", "sriov", "ofed", "gpu"],
+      "origin": "vendor", "source": "https://github.com/NVIDIA/k8s-launch-kit/tree/main/skills/k8s-launch-kit-troubleshoot",
+      "license": "Apache-2.0", "checkedAt": "2026-12-22",
+      "requirements": "The l8k CLI, authorized cluster access, and the companion k8s-launch-kit-shared skill.",
+      "permissions": "Diagnostics can collect cluster dumps, logs, and per-node NIC information; active validation may create diagnostic traffic/workloads.",
+      "notes": "Do not upload unredacted sosreport archives. Approve active diagnostics separately from passive inspection."
+    },
+    {
+      "id": "linux-performance", "name": "Linux Performance Triage", "type": "skill", "publisher": "CloudAI Templates", "featuredOrder": 0,
+      "description": "Reason through CPU saturation, memory pressure, I/O latency, and process behavior before reaching for a restart.",
+      "providers": ["agnostic"], "categories": ["linux", "troubleshooting", "observability"], "tags": ["linux", "cpu", "memory", "psi", "iostat", "performance"],
+      "origin": "original", "contentPath": "templates/linux-performance.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "Sanitized Linux telemetry and an explicit host/time scope; optional sysstat tools only if already present.",
+      "permissions": "Read-first diagnostic guidance. No sudo escalation, package installation, tracing, process signals, or kernel tuning is authorized.",
+      "notes": "A portable Agent Skills document. Metrics and logs may expose sensitive operational data; inspect and redact locally."
+    },
+    {
+      "id": "systemd-troubleshooting", "name": "Systemd Service Troubleshooting", "type": "skill", "publisher": "CloudAI Templates", "featuredOrder": 4,
+      "description": "Separate service failures, dependency problems, restart loops, and boot issues using bounded systemd evidence.",
+      "providers": ["agnostic"], "categories": ["linux", "troubleshooting"], "tags": ["systemd", "journalctl", "services", "boot", "journald"],
+      "origin": "original", "contentPath": "templates/systemd-troubleshooting.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "The exact host, unit name, boot/time window, and permission to inspect service metadata and selected journal entries.",
+      "permissions": "Read-first instructions. Restart, enable/disable, mask, daemon-reload, and unit overrides need separate approval.",
+      "notes": "Unit definitions and journal messages may expose arguments or secrets. Do not collect full environments or unbounded journals."
+    },
+    {
+      "id": "linux-storage-pressure", "name": "Linux Storage Pressure", "type": "skill", "publisher": "CloudAI Templates",
+      "description": "Distinguish full filesystems, inode exhaustion, open-deleted files, and slow storage without deleting evidence.",
+      "providers": ["agnostic"], "categories": ["linux", "troubleshooting", "datacenter"], "tags": ["disk", "inodes", "filesystem", "storage", "io"],
+      "origin": "original", "contentPath": "templates/linux-storage-pressure.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "An explicit mount/device scope and authorized read access; filesystem walks must be bounded and approved.",
+      "permissions": "No deletion, truncation, repair, remount, repartitioning, volume resizing, or RAID/controller changes are authorized.",
+      "notes": "Prefer existing telemetry. Even read-only directory walks can create significant I/O on production storage."
+    },
+    {
+      "id": "ansible-change-review", "name": "Ansible Change Review", "type": "skill", "publisher": "CloudAI Templates", "featuredOrder": 8,
+      "description": "Review inventory targeting, privilege escalation, idempotency, handlers, and fleet rollout blast radius.",
+      "providers": ["agnostic", "onprem"], "categories": ["automation", "linux", "reliability"], "tags": ["ansible", "inventory", "playbooks", "become", "review"],
+      "origin": "original", "contentPath": "templates/ansible-change-review.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "A sanitized playbook/role diff, intended host group, rollout constraints, and relevant inventory structure.",
+      "permissions": "Review-only instructions. Ansible --check is not a guaranteed sandbox; no playbook or dynamic inventory execution is implied.",
+      "notes": "Do not read Vault secrets or print host variables. A successful syntax check does not establish a safe fleet change."
+    },
+    {
+      "id": "slo-review", "name": "SLO & Error-budget Review", "type": "skill", "publisher": "CloudAI Templates", "featuredOrder": 11,
+      "description": "Review service indicators, objectives, alert windows, and error-budget policy against user-visible reliability.",
+      "providers": ["agnostic"], "categories": ["reliability", "observability"], "tags": ["sre", "slo", "sli", "error-budget", "alerts"],
+      "origin": "original", "contentPath": "templates/slo-review.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "The service contract, actual SLI definitions, objective/window, traffic context, and sanitized alert/query configuration.",
+      "permissions": "Review guidance only. Does not authorize changing alert thresholds, silences, SLO definitions, or release policy.",
+      "notes": "Do not invent reliability data or claim a healthy error budget without the relevant measured window."
+    },
+    {
+      "id": "linux-network-triage", "name": "Linux Network Triage", "type": "runbook", "publisher": "CloudAI Templates", "featuredOrder": 10,
+      "description": "Trace host-level connectivity through addresses, routes, sockets, name resolution, and application boundaries.",
+      "providers": ["agnostic"], "categories": ["linux", "networking", "troubleshooting"], "tags": ["iproute2", "ss", "dns", "routes", "tcp"],
+      "origin": "original", "contentPath": "templates/linux-network-triage.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "An authorized Linux host, exact destination/protocol/port, and the failing application's network context.",
+      "permissions": "Passive-first diagnostics. Active probes, packet capture, namespace entry, firewall or route changes need separate approval.",
+      "notes": "No diagnostic command runs on view/export. Do not interpret a successful host test as proof that a container namespace has the same path."
+    },
+    {
+      "id": "datacenter-incident", "name": "Datacenter Incident Triage", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Correlate rack/site inventory, host failures, power/network fault domains, and recent changes before intervention.",
+      "providers": ["onprem"], "categories": ["datacenter", "troubleshooting", "reliability"], "tags": ["bare-metal", "rack", "bmc", "redfish", "ipmi", "inventory"],
+      "origin": "original", "contentPath": "templates/datacenter-incident.md",
+      "license": "MIT", "checkedAt": "2026-12-22",
+      "requirements": "Confirmed site/rack/device identifiers, authorized inventory and monitoring access, and the incident/change timeline.",
+      "permissions": "Inventory and telemetry investigation only. No power cycling, firmware, BMC credential retrieval, cabling, or lifecycle changes are authorized.",
+      "notes": "Coordinate physical work with qualified on-site staff and established facility procedures. Inventory is not proof of current physical state."
+    }
+  ],
+  "collections": [
+    {
+      "id": "linux-oncall", "name": "The Linux on-call kit",
+      "description": "CPU, memory, storage, systemd, and host networking. Diagnose first; don't restart your evidence away.",
+      "resources": ["linux-performance", "systemd-troubleshooting", "linux-storage-pressure", "linux-network-triage", "netdata", "debian-triage", "fedora-triage"]
+    },
+    {
+      "id": "datacenter-operations", "name": "The datacenter operations desk",
+      "description": "Inventory, IPAM, bare-metal context, and fault domains. For infrastructure that lives in a rack.",
+      "resources": ["netbox", "datacenter-incident", "maas-provisioning", "nvidia-network-triage", "ansible-mcp"]
+    },
+    {
+      "id": "sre-change-management", "name": "Ship it. Keep it reliable.",
+      "description": "SLOs, fleet changes, staged rollouts, and operational handoffs across on-prem and cloud.",
+      "resources": ["slo-review", "ansible-change-review", "devops-rollout", "devops-agent", "platform-sre-agent", "incident-commander"]
+    },
+    {
+      "id": "kubernetes-oncall", "name": "The Kubernetes on-call kit",
+      "description": "From a firing alert to a useful handoff. Cluster context, telemetry, and a bounded investigation.",
+      "resources": ["kubernetes", "grafana", "argocd", "incident-commander", "kubernetes-triage"]
+    },
+    {
+      "id": "infrastructure-review", "name": "Plan before you apply",
+      "description": "Better modules, tested changes, and an explicit look at infrastructure blast radius.",
+      "resources": ["terraform", "terraform-style", "terraform-test", "terraform-policy", "terraform-plan-review"]
+    },
+    {
+      "id": "aws-platform", "name": "The AWS platform desk",
+      "description": "Service docs, EKS, network paths, and telemetry. Pick the permissions your work actually needs.",
+      "resources": ["aws-docs", "aws-eks", "aws-network", "aws-cloudwatch", "aws-toolkit"]
+    },
+    {
+      "id": "finops", "name": "Follow the cloud spend",
+      "description": "Pricing and billing context across providers. Recommendations, not automatic cost-cutting.",
+      "resources": ["aws-pricing", "aws-billing", "azure-cost", "gke-cost"]
+    },
+    {
+      "id": "google-platform", "name": "The Google Cloud desk",
+      "description": "Provider-aware infrastructure guidance, GKE operations, and a path to Cloud Run.",
+      "resources": ["google-cloud-operator", "gcp-terraform", "gke-troubleshooting", "gke-networking", "cloud-run", "database-toolbox"]
+    },
+    {
+      "id": "azure-platform", "name": "The Azure platform desk",
+      "description": "Azure and AKS tooling, networking guidance, observability, and cost context.",
+      "resources": ["azure", "aks", "azure-networking", "azure-monitor", "azure-cost"]
+    }
+  ]
+}

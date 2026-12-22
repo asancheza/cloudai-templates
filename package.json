@@ -1,0 +1,18 @@
+{
+  "name": "cloudai-templates",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI skills, MCP servers, agents and runbooks for DevOps, SRE, Linux, datacenter and cloud engineering.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "bin": { "cloudai": "./bin/cloudai.mjs" },
+  "scripts": {
+    "cli": "node bin/cloudai.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "node --test",
+    "check": "npm test && npm run build"
+  }
+}
