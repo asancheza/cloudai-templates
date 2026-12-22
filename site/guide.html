@@ -8,12 +8,14 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to guide</a>
-  <div class="announcement"><span>A field kit for the AI-native cloud engineer.</span><a href="./#catalog">Explore the catalog &nearr;</a></div>
+  <div class="announcement"><span>A field kit for the AI-native cloud engineer.</span><a href="./catalog.html">Explore the catalog &nearr;</a></div>
   <div class="page-shell">
-    <header class="site-header"><a class="brand" href="./">cloudai<span class="brand-suffix"> / templates</span></a><nav aria-label="Main navigation"><a href="./#catalog">Explore</a><a href="./#collections">Collections</a><a href="#main" aria-current="page">Docs</a><a href="https://github.com/asancheza/cloudai-templates">GitHub &nearr;</a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" aria-label="Switch color theme">&#9680;</button></div></header>
+    <header class="site-header"><a class="brand" href="./">cloudai<span class="brand-suffix"> / templates</span></a><nav aria-label="Main navigation"><a href="./">Discover</a><a href="./catalog.html">Catalog</a><a href="./#collections">Collections</a><a href="#main" aria-current="page">Docs</a><a href="https://github.com/asancheza/cloudai-templates">GitHub &nearr;</a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" aria-label="Switch color theme">&#9680;</button></div></header>
     <main class="guide wrap" id="main">
       <div class="eyebrow">THE FIELD GUIDE / LOCAL-FIRST BY DESIGN</div><h1>A toolkit you<br>can read first.</h1>
       <p class="guide-lead">CloudAI Templates is an independent AI toolkit for DevOps, SRE, and infrastructure engineers: Linux, troubleshooting, datacenter, automation, networking, reliability, and cloud. It helps you discover skills, MCPs, agents, and runbooks, and generate reviewable files. It does not operate your systems.</p>
+      <h2 id="browsing">Discover or review</h2>
+      <p>The homepage highlights resources and collections for discovery. The <a href="./catalog.html">Catalog tab</a> shows every resource in a table, alphabetically and without initial filters or pagination. Combine search, platform, workflow, resource type, and config-readiness filters, or change the sort order. Every matching row stays visible, with its source, license, and source-review date. On small screens, scroll the table horizontally. Resource details, template downloads, and MCP configuration previews work in both views; filtered catalog and resource links can be shared.</p>
       <h2 id="quickstart">Start from the checkout</h2>
       <p>Use Node.js 22 or newer. The site, build, CLI, and Node tests have no third-party runtime dependencies. No npm package has been published as part of this local project.</p>
       <pre><code>cd cloudai-templates
@@ -58,7 +60,7 @@ node bin/cloudai.mjs export incident-commander --output incident-brief.md</code>
       <h2 id="hosting">Static hosting, including GitHub Pages</h2>
       <p><code>npm run build</code> creates <code>dist/</code> with relative asset paths and a <code>.nojekyll</code> file. Host that directory at a domain root or a project subpath. No backend, analytics service, cloud credentials, external fonts, or runtime API keys are needed.</p>
       <p>A manual GitHub Pages workflow is included in the checkout. After you create a repository, enable Pages with GitHub Actions and dispatch the workflow. Creating a public repository and deploying are separate, explicit actions; neither is performed by building locally.</p>
-      <p><a class="button primary" href="./#catalog">Back to the catalog &rarr;</a></p>
+      <p><a class="button primary" href="./catalog.html">Back to the catalog &rarr;</a></p>
     </main>
   </div>
 </body>

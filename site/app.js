@@ -16,7 +16,9 @@ const componentInfo = {
 };
 const originLabels = { vendor: "Vendor-maintained", project: "Project-maintained", original: "CloudAI original" };
 const symbols = { linux: ">_", troubleshooting: "?", datacenter: "▤", automation: "⚙", reliability: "↗", kubernetes: "⎈", iac: "{ }", observability: "↗", finops: "$", networking: "⌘", security: "◇", delivery: "⤴", databases: "▤" };
-const state = { query: "", type: "", provider: "", category: "", collection: "", configReady: false, sort: "curated", limit: 12, detailId: "" };
+const reviewMode = document.body.dataset.page === "catalog";
+const defaultSort = reviewMode ? "name" : "curated";
+const state = { query: "", type: "", provider: "", category: "", collection: "", configReady: false, sort: defaultSort, limit: 12, detailId: "" };
 let catalog;
 const selected = new Set();
 let toastTimer;
@@ -33,7 +35,7 @@ function syncURL() {
   for (const key of ["q", "type", "provider", "category", "collection", "ready", "sort", "resource"]) url.searchParams.delete(key);
   for (const [key, value] of Object.entries({
     q: state.query, type: state.type, provider: state.provider, category: state.category,
-    collection: state.collection, ready: state.configReady ? "1" : "", sort: state.sort !== "curated" ? state.sort : "",
+    collection: state.collection, ready: state.configReady ? "1" : "", sort: state.sort !== defaultSort ? state.sort : "",
     resource: state.detailId
   })) if (value) url.searchParams.set(key, value);
   history.replaceState(null, "", url);
@@ -71,26 +73,39 @@ function renderFilters() {
     + categories.map(category => button("category", category, categoryLabels[category], symbols[category], catalog.resources.filter(resource => resource.categories.includes(category)).length)).join("");
   $("#type-filters").innerHTML = [["", "All resources"], ...types.map(type => [type, typeLabels[type]])]
     .map(([type, label]) => `<button class="type-button" data-filter="type" data-value="${type}" aria-pressed="${state.type === type}">${label}<span>${type ? catalog.resources.filter(resource => resource.type === type).length : catalog.resources.length}</span></button>`).join("");
-  $("#component-types").innerHTML = types.map(type => {
+  if ($("#component-types")) $("#component-types").innerHTML = types.map(type => {
     const [title, description, glyph] = componentInfo[type];
     const count = catalog.resources.filter(resource => resource.type === type).length;
     return `<button class="component-card" data-browse-type="${type}"><span class="component-icon" aria-hidden="true">${glyph}</span><strong>${typeLabels[type]}<span>${count}</span></strong><span>${title}</span><small>${description}</small><span class="component-arrow" aria-hidden="true">↗</span></button>`;
   }).join("");
 }
 
+function resourceTable(resources) {
+  return `<table class="catalog-table">
+    <caption class="sr-only">All matching resources, with their type, areas, primary source, license, and source-review date.</caption>
+    <thead><tr><th scope="col">Resource</th><th scope="col">Type</th><th scope="col">Areas</th><th scope="col">Source</th><th scope="col">License</th><th scope="col">Source checked</th></tr></thead>
+    <tbody>${resources.map(resource => `<tr data-id="${resource.id}">
+      <th scope="row"><button class="card-title" data-resource="${resource.id}">${escape(resource.name)}</button><p>${escape(resource.description)}</p><div class="table-actions"><button class="card-details" data-resource="${resource.id}" aria-label="View ${escape(resource.name)} details">View details ↗</button>${resource.mcp ? `<button class="card-add" data-add="${resource.id}" aria-pressed="${selected.has(resource.id)}" aria-label="${selected.has(resource.id) ? "Remove" : "Add"} ${escape(resource.name)} ${selected.has(resource.id) ? "from" : "to"} configuration">${selected.has(resource.id) ? "✓ Added" : "+ Add"}</button>` : ""}</div></th>
+      <td><span class="type-badge" data-kind="${resource.type}">${typeBadges[resource.type]}</span></td>
+      <td><div class="table-areas">${resource.categories.map(category => `<span>${escape(categoryLabels[category])}</span>`).join("")}</div></td>
+      <td><a class="table-source" href="${escape(resource.source || `./${resource.contentPath}`)}" ${resource.source ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escape(resource.publisher)} ↗</a><small>${escape(originLabels[resource.origin])}</small></td>
+      <td>${escape(resource.license)}</td>
+      <td><time datetime="${resource.checkedAt}">${resource.checkedAt}</time></td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
 function renderCatalog() {
   const collection = catalog.collections.find(item => item.id === state.collection);
   const result = searchResources(catalog.resources, { ...state, ids: collection?.resources });
-  if (state.sort === "name") result.sort((a, b) => a.name.localeCompare(b.name));
-  if (state.sort === "type") result.sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
-  const shown = result.slice(0, state.limit);
+  const shown = reviewMode ? result : result.slice(0, state.limit);
   $("#result-count").textContent = shown.length < result.length
     ? `Showing ${shown.length} of ${result.length} resources`
     : `${result.length} resource${result.length === 1 ? "" : "s"}`;
   $("#clear-collection").hidden = !collection;
   $("#clear-collection").textContent = collection ? `${collection.name} ×` : "";
   $("#clear-collection").setAttribute("aria-label", collection ? `Clear ${collection.name} collection filter` : "Clear collection filter");
-  $("#resources").innerHTML = result.length ? shown.map(resource => `
+  $("#resources").innerHTML = result.length ? reviewMode ? resourceTable(shown) : shown.map(resource => `
     <article class="resource-card" data-id="${resource.id}">
       <div class="card-top">${resourceIcon(resource)}<span class="type-badge" data-kind="${resource.type}">${typeBadges[resource.type]}</span></div>
       <h3><button class="card-title" data-resource="${resource.id}">${escape(resource.name)}</button></h3>
@@ -134,9 +149,9 @@ function renderSelection() {
 }
 
 function resetFilters() {
-  Object.assign(state, { query: "", type: "", provider: "", category: "", collection: "", configReady: false, sort: "curated", limit: 12 });
+  Object.assign(state, { query: "", type: "", provider: "", category: "", collection: "", configReady: false, sort: defaultSort, limit: 12 });
   $("#search").value = "";
-  $("#sort").value = "curated";
+  $("#sort").value = defaultSort;
   $("#config-ready").checked = false;
   renderCatalog();
 }
@@ -283,7 +298,7 @@ async function init() {
     loadURL();
     renderFilters();
     renderCatalog();
-    renderCollections();
+    if ($("#collections-grid")) renderCollections();
     bindEvents();
     if (initialResource) await showResource(initialResource);
   } catch (error) {

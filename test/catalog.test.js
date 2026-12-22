@@ -36,6 +36,23 @@ test("the first catalog page exposes all AI component types, beginning with a re
   }
 });
 
+test("review sorting includes all matches and preserves the curated catalog order", () => {
+  const originalIds = catalog.resources.map(resource => resource.id);
+  const alphabetical = searchResources(catalog.resources, { sort: "name" });
+  assert.equal(alphabetical.length, catalog.resources.length);
+  assert.deepEqual(alphabetical.map(resource => resource.name),
+    catalog.resources.map(resource => resource.name).sort((a, b) => a.localeCompare(b)));
+  assert.deepEqual(searchResources(catalog.resources, { sort: "type" }).map(resource => resource.type),
+    catalog.resources.map(resource => resource.type).sort());
+  const filtered = searchResources(catalog.resources, { type: "skill", category: "linux", sort: "type" });
+  assert.ok(filtered.length > 1);
+  assert.ok(filtered.every(resource => resource.type === "skill" && resource.categories.includes("linux")));
+  assert.deepEqual(filtered.map(resource => resource.name),
+    filtered.map(resource => resource.name).sort((a, b) => a.localeCompare(b)));
+  assert.deepEqual(catalog.resources.map(resource => resource.id), originalIds);
+  assert.equal(searchResources(catalog.resources)[0].id, "linux-performance");
+});
+
 test("catalog validation rejects duplicate IDs, broken references, unsafe paths, and invalid recipes", () => {
   for (const mutate of [
     copy => copy.resources.push(copy.resources[0]),

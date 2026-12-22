@@ -1,6 +1,7 @@
 # CloudAI Templates
 
-**[Browse the live catalog](https://alejandrosanchezacosta.com/cloudai-templates/)**
+**[Discover resources](https://alejandrosanchezacosta.com/cloudai-templates/)** ·
+**[Review the full catalog](https://alejandrosanchezacosta.com/cloudai-templates/catalog.html)**
 
 A field kit for **DevOps, SRE, and infrastructure engineers**: AI skills, MCP
 servers, agents, and runbooks for Linux, troubleshooting, datacenter and bare
@@ -13,6 +14,12 @@ configuration generator**. A Linear-inspired dark default and optional light
 theme, URL-shareable filters and resource
 details, curated collections, multi-server configuration previews, and original
 downloadable templates. No backend, telemetry, account creation, or cloud access.
+
+The **Discover** homepage keeps the curated cards and collections. The **Catalog**
+tab shows every resource in a searchable, sortable table with areas, primary
+sources, licenses, and source-review dates. It starts unfiltered in alphabetical
+order, shows all matches without pagination, and supports shareable filters and
+resource details. On small screens, the table scrolls horizontally.
 
 ## Run locally
 
