@@ -353,13 +353,13 @@ dialog h2 { font-size: 28px; letter-spacing: -1px; margin: 12px 0; padding-right
   .hero-resource-links { gap: 14px; font-size: 9px; }
   .section-heading { display: block; margin-bottom: 26px; }
   .section-heading .text-link { display: inline-block; margin-top: 15px; }
-  .catalog-layout { grid-template-columns: 1fr; gap: 23px; }
-  .filters { border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  .catalog-layout { grid-template-columns: minmax(0, 1fr); gap: 23px; }
+  .filters { border: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
   .filter-heading { grid-column: 1 / -1; margin: 0; font-size: 11px; }
   .filter-heading button { font-size: 10px; }
   .filters fieldset { margin: 0; padding: 11px 7px; border: 1px solid var(--line); border-radius: 7px; }
   .filters legend { font-size: 8px; padding-inline: 4px; margin: 0; }
-  .filter-button { padding: 6px 5px; font-size: 10px; }
+  .filter-button { padding: 6px 5px; font-size: 10px; overflow-wrap: anywhere; }
   .ready-filter { grid-column: 1 / -1; font-size: 10px; }
   .sidebar-note { display: none; }
   .search-row { gap: 7px; }

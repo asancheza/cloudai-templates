@@ -1,5 +1,7 @@
 # CloudAI Templates
 
+**[Browse the live catalog](https://alejandrosanchezacosta.com/cloudai-templates/)**
+
 A field kit for **DevOps, SRE, and infrastructure engineers**: AI skills, MCP
 servers, agents, and runbooks for Linux, troubleshooting, datacenter and bare
 metal, Ansible, reliability, networking, Kubernetes, IaC, observability, FinOps,
