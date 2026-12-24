@@ -26,7 +26,12 @@ test("CLI works outside the checkout and default config writes no files", async 
 test("CLI search returns machine-readable filtered resources and handles zero results", () => {
   const found = run(["search", "--provider", "aws", "--category", "finops", "--json"]);
   assert.equal(found.status, 0, found.stderr);
-  assert.deepEqual(JSON.parse(found.stdout).map(resource => resource.id).sort(), ["aws-billing", "aws-pricing"]);
+  assert.deepEqual(JSON.parse(found.stdout).map(resource => resource.id).sort(),
+    ["aws-billing", "aws-billing-skill", "aws-cost-operations-community", "aws-pricing", "aws-well-architected-skill"]);
+  const skills = run(["search", "--provider", "aws", "--category", "finops", "--type", "skill", "--json"]);
+  assert.equal(skills.status, 0, skills.stderr);
+  assert.deepEqual(JSON.parse(skills.stdout).map(resource => resource.id).sort(),
+    ["aws-billing-skill", "aws-cost-operations-community", "aws-well-architected-skill"]);
   const empty = run(["search", "no-such-resource-xyz", "--json"]);
   assert.equal(empty.status, 0);
   assert.deepEqual(JSON.parse(empty.stdout), []);

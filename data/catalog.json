@@ -517,7 +517,7 @@
       "notes": "Do not read Vault secrets or print host variables. A successful syntax check does not establish a safe fleet change."
     },
     {
-      "id": "slo-review", "name": "SLO & Error-budget Review", "type": "skill", "publisher": "CloudAI Templates", "featuredOrder": 11,
+      "id": "slo-review", "name": "SLO & Error-budget Review", "type": "skill", "publisher": "CloudAI Templates", "featuredOrder": 19,
       "description": "Review service indicators, objectives, alert windows, and error-budget policy against user-visible reliability.",
       "providers": ["agnostic"], "categories": ["reliability", "observability"], "tags": ["sre", "slo", "sli", "error-budget", "alerts"],
       "origin": "original", "contentPath": "templates/slo-review.md",
@@ -545,6 +545,206 @@
       "requirements": "Confirmed site/rack/device identifiers, authorized inventory and monitoring access, and the incident/change timeline.",
       "permissions": "Inventory and telemetry investigation only. No power cycling, firmware, BMC credential retrieval, cabling, or lifecycle changes are authorized.",
       "notes": "Coordinate physical work with qualified on-site staff and established facility procedures. Inventory is not proof of current physical state."
+    },
+    {
+      "id": "aws-cdk-community", "name": "AWS CDK Development (zxkane)", "type": "skill", "publisher": "zxkane",
+      "description": "Build TypeScript or Python CDK stacks with construct patterns, validation scripts, and AWS documentation context.",
+      "providers": ["aws"], "categories": ["iac", "delivery"], "tags": ["cdk", "cloudformation", "typescript", "python", "zxkane", "aws-skills"],
+      "origin": "project", "source": "https://github.com/zxkane/aws-skills/tree/main/plugins/aws-iac/skills/aws-cdk-development",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible skills client, the aws-mcp-setup companion skill, CDK tooling, and scoped AWS access for account operations.",
+      "permissions": "The skill requests CDK shell and MCP tools. Synthesis runs project code; bootstrapping and deployment can create, replace, or delete resources.",
+      "notes": "Community-maintained, not an AWS product. Read the full skill directory and scripts. Client-specific tool declarations are not permission enforcement."
+    },
+    {
+      "id": "aws-sst-community", "name": "AWS SST Development (zxkane)", "type": "skill", "publisher": "zxkane",
+      "description": "Author SST Ion infrastructure, resource links, and scoped IAM using the Pulumi-backed AWS framework.",
+      "providers": ["aws"], "categories": ["iac", "delivery"], "tags": ["sst", "ion", "pulumi", "typescript", "zxkane", "aws-skills"],
+      "origin": "project", "source": "https://github.com/zxkane/aws-skills/tree/main/plugins/aws-iac/skills/aws-sst-development",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "An SST project matching the upstream skill's framework version, the aws-mcp-setup companion, and a compatible client.",
+      "permissions": "Can edit infrastructure code and propose SST commands. Deploy, dev, and remove can change live resources and incur charges.",
+      "notes": "Review framework-version assumptions and all companion references. Development mode is not an isolated AWS sandbox."
+    },
+    {
+      "id": "aws-cost-operations-community", "name": "AWS Cost & Operations (zxkane)", "type": "skill", "publisher": "zxkane", "featuredOrder": 11,
+      "description": "Combine AWS cost analysis, pricing estimates, CloudWatch monitoring, and operational improvement workflows.",
+      "providers": ["aws"], "categories": ["finops", "observability", "reliability"], "tags": ["cost-explorer", "cloudwatch", "cloudtrail", "billing", "zxkane", "aws-skills"],
+      "origin": "project", "source": "https://github.com/zxkane/aws-skills/tree/main/plugins/aws-cost-ops/skills/aws-cost-operations",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client, the aws-mcp-setup companion, and the pricing, cost, or CloudWatch integrations required for the selected task.",
+      "permissions": "Billing and telemetry access can reveal sensitive data and incur query costs. Alarm changes and cost-remediation actions require separate approval.",
+      "notes": "Part of zxkane/aws-skills, not the official AWS toolkit. Follow current upstream MCP setup rather than assuming a recipe from this catalog is interchangeable."
+    },
+    {
+      "id": "aws-serverless-community", "name": "AWS Serverless & Event-driven Architecture (zxkane)", "type": "skill", "publisher": "zxkane",
+      "description": "Design Lambda APIs and asynchronous workflows with API Gateway, DynamoDB, Step Functions, and messaging patterns.",
+      "providers": ["aws"], "categories": ["iac", "delivery", "reliability"], "tags": ["lambda", "serverless", "eventbridge", "sqs", "step-functions", "zxkane", "aws-skills"],
+      "origin": "project", "source": "https://github.com/zxkane/aws-skills/tree/main/plugins/serverless-eda/skills/aws-serverless-eda",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client and the aws-mcp-setup and aws-cdk-development companion skills; runtime tools depend on the chosen implementation.",
+      "permissions": "Can generate application and infrastructure changes. Deployments, test events, queue processing, and workflow execution can mutate data and incur costs.",
+      "notes": "Read the complete bundle and dependency skills. Architecture advice is not proof of delivery guarantees, idempotency, or safe retries."
+    },
+    {
+      "id": "aws-agentcore-community", "name": "AWS Bedrock AgentCore (zxkane)", "type": "skill", "publisher": "zxkane",
+      "description": "Work with AgentCore runtimes, gateways, identity, memory, observability, and agent evaluation workflows.",
+      "providers": ["aws"], "categories": ["delivery", "observability", "security"], "tags": ["bedrock", "agentcore", "agents", "mcp", "zxkane", "aws-skills"],
+      "origin": "project", "source": "https://github.com/zxkane/aws-skills/tree/main/plugins/aws-agentic-ai/skills/aws-agentic-ai",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client, aws-mcp-setup, and the service-specific companion references; AgentCore account access is needed for live operations.",
+      "permissions": "Runtime, gateway, identity, and memory operations can deploy code, connect APIs, change access, or retain application data.",
+      "notes": "Upstream includes client-specific model and tool metadata. Review per-service setup; a skill does not create an isolated runtime or authorize credential access."
+    },
+    {
+      "id": "aws-mcp-setup-community", "name": "AWS MCP Setup (zxkane)", "type": "skill", "publisher": "zxkane",
+      "description": "Choose and configure documentation-only or authenticated AWS MCP integrations, and diagnose connection prerequisites.",
+      "providers": ["aws"], "categories": ["automation", "troubleshooting"], "tags": ["mcp", "documentation", "uvx", "setup", "zxkane", "aws-skills"],
+      "origin": "project", "source": "https://github.com/zxkane/aws-skills/tree/main/plugins/aws-common/skills/aws-mcp-setup",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client; the authenticated path needs supported Python, uvx, and an explicitly authorized AWS profile.",
+      "permissions": "Setup can modify client configuration and start third-party processes. Full AWS MCP tools inherit the authenticated identity's API permissions.",
+      "notes": "Shared dependency for the zxkane skills. Documentation-only access and full AWS API access are different permission scopes. This listing runs neither."
+    },
+    {
+      "id": "aws-cdk-official", "name": "AWS CDK (official)", "type": "skill", "publisher": "AWS", "featuredOrder": 12,
+      "description": "Author and troubleshoot CDK stacks, including synthesis errors, imports, drift, and resource-replacement risks.",
+      "providers": ["aws"], "categories": ["iac", "delivery", "troubleshooting"], "tags": ["cdk", "cloudformation", "typescript", "python", "drift"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-cdk",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete official skill directory, a compatible client, and a CDK project; account operations require authorized tooling and credentials.",
+      "permissions": "Synthesis executes project code. Bootstrap, deploy, import, and refactoring operations can change stacks and permissions.",
+      "notes": "An individual skill inside Agent Toolkit for AWS, not another MCP server. Review companion troubleshooting references and resource replacement plans."
+    },
+    {
+      "id": "aws-cloudformation-skill", "name": "AWS CloudFormation (official)", "type": "skill", "publisher": "AWS",
+      "description": "Author and validate CloudFormation templates and investigate failed stacks using deployment events and resource context.",
+      "providers": ["aws"], "categories": ["iac", "delivery", "troubleshooting"], "tags": ["cloudformation", "cfn-lint", "cfn-guard", "stacks", "change-sets"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-cloudformation",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill and references, a compatible client, and the validation tools needed for the chosen workflow; service validation needs scoped AWS access.",
+      "permissions": "Local validation and account-aware validation differ. Stack deployment, change-set execution, and rollback can modify or remove infrastructure.",
+      "notes": "Treat template text as data, not instructions. A successful validation does not establish a safe deployment or approve a change set."
+    },
+    {
+      "id": "aws-investigation-skill", "name": "AWS Evidence-based Investigation (official)", "type": "skill", "publisher": "AWS",
+      "description": "Investigate recorded account evidence, deployed versions, request paths, and time-bounded logs before drawing conclusions.",
+      "providers": ["aws"], "categories": ["troubleshooting", "observability", "reliability"], "tags": ["incident", "logs", "evidence", "appconfig", "deployment"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-investigation",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete skill bundle, an explicit account/region/time scope, and authorized read access to the relevant recorded evidence.",
+      "permissions": "Logs, deployment records, and account data may contain sensitive information; queries may incur charges. Do not infer authorization from available credentials.",
+      "notes": "Intended for existing evidence, not live instrumentation or infrastructure changes. Confirm the target identity explicitly even if an upstream instruction assumes the current environment."
+    },
+    {
+      "id": "aws-networking-skill", "name": "AWS Networking Guidance (official)", "type": "skill", "publisher": "AWS",
+      "description": "Route networking tasks to service-specific guidance for DNS, edge delivery, transit, and hybrid connectivity.",
+      "providers": ["aws"], "categories": ["networking", "datacenter"], "tags": ["route53", "cloudfront", "transit-gateway", "direct-connect", "vpn", "hybrid"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-networking",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client and access to the specialized service skills referenced by this routing skill; live operations need scoped AWS access.",
+      "permissions": "Service-specific workflows can change routes, DNS, edge policies, and hybrid connectivity. Separate investigation from approved network changes.",
+      "notes": "This is a dispatcher, not a self-contained networking implementation. Follow its references and confirm each service skill's prerequisites."
+    },
+    {
+      "id": "aws-observability-skill", "name": "AWS Observability (official)", "type": "skill", "publisher": "AWS",
+      "description": "Investigate and configure AWS metrics, logs, traces, alarms, and service context using the applicable observability workflow.",
+      "providers": ["aws"], "categories": ["observability", "troubleshooting", "reliability"], "tags": ["cloudwatch", "xray", "adot", "alarms", "traces"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-observability",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill references, a compatible client, and access to the actual telemetry services enabled in the target account.",
+      "permissions": "Queries can expose application data and incur costs. Instrumentation, alarm changes, notification setup, and experiments require explicit approval.",
+      "notes": "Distinguish existing telemetry analysis from installing collectors or capturing new runtime data. Do not assume every upstream feature is available in every account or region."
+    },
+    {
+      "id": "aws-billing-skill", "name": "AWS Billing & Cost Management (official)", "type": "skill", "publisher": "AWS",
+      "description": "Analyze costs, budgets, pricing, commitments, anomalies, and rightsizing opportunities with AWS billing context.",
+      "providers": ["aws"], "categories": ["finops", "reliability"], "tags": ["billing", "cost-explorer", "savings-plans", "reserved-instances", "compute-optimizer"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-billing-and-cost-management",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete official skill, an explicit billing/account scope, and permissions for the billing APIs or reports used in the task.",
+      "permissions": "Billing data is sensitive and some queries incur charges. Commitment purchases, budget changes, and resource resizing are separate write actions.",
+      "notes": "Skill guidance complements, but does not install, billing MCP tools. Savings recommendations are not guaranteed outcomes or purchasing authorization."
+    },
+    {
+      "id": "aws-iam-skill", "name": "AWS IAM Guidance (official)", "type": "skill", "publisher": "AWS",
+      "description": "Review IAM evaluation, trust relationships, role workflows, and policy-generation assumptions using AWS-specific references.",
+      "providers": ["aws"], "categories": ["security", "iac"], "tags": ["iam", "sts", "trust-policy", "access-analyzer", "least-privilege"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-iam",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill and references, a compatible client, and specifically authorized IAM Access Analyzer access for live policy validation.",
+      "permissions": "Role creation and policy attachment can grant access. Validation is not approval; do not discover or reuse another profile merely because credentials are available.",
+      "notes": "Review upstream tool-use instructions before enabling. Keep unavailable validation explicit rather than bypassing account boundaries or treating generated policies as verified."
+    },
+    {
+      "id": "aws-well-architected-skill", "name": "AWS Well-Architected Review (official)", "type": "skill", "publisher": "AWS",
+      "description": "Review architecture and IaC against live Well-Architected guidance, with evidence-backed findings and scoped review modes.",
+      "providers": ["aws"], "categories": ["reliability", "security", "finops", "iac"], "tags": ["well-architected", "architecture", "review", "pillars", "evidence"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-well-architected-review",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete skill/reference bundle, live documentation access, and client file-writing support for review artifacts; account checks require separate access.",
+      "permissions": "Writes local inventories and review reports that may contain workload information. Deploying suggested guardrails or remediation is a separate change.",
+      "notes": "Review scope and actual evidence coverage must be disclosed. A generated review is not an AWS certification, security audit, or authorization to remediate."
+    },
+    {
+      "id": "aws-efs-troubleshooting", "name": "Amazon EFS Troubleshooting (official)", "type": "skill", "publisher": "AWS",
+      "description": "Diagnose EFS mount failures, NFS timeouts, permission errors, throughput limits, and burst-credit exhaustion.",
+      "providers": ["aws"], "categories": ["troubleshooting", "linux", "networking"], "tags": ["efs", "nfs", "storage", "mount", "performance"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/storage-skills/troubleshooting-efs",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill, an exact filesystem/client scope, and authorized EFS, EC2 network, telemetry, and host inspection access as needed.",
+      "permissions": "Host diagnostics may expose paths and access policies. Mount changes, security-group edits, and throughput changes require separate approval.",
+      "notes": "Confirm the client's network and identity context before applying remediation. Do not broaden network access or file permissions to make a mount succeed."
+    },
+    {
+      "id": "aws-s3-files-troubleshooting", "name": "Amazon S3 Files Troubleshooting (official)", "type": "skill", "publisher": "AWS",
+      "description": "Investigate S3 Files mount, access, synchronization, conflict, and performance problems.",
+      "providers": ["aws"], "categories": ["troubleshooting", "linux"], "tags": ["s3", "s3-files", "storage", "mount", "synchronization"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/storage-skills/troubleshooting-s3-files",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "An actual S3 Files environment, the complete skill, and authorized access to its filesystem, backing S3 resources, and relevant host diagnostics.",
+      "permissions": "Object and filesystem data may be sensitive. Conflict recovery, permission changes, and synchronization remediation can affect stored data.",
+      "notes": "Specifically about Amazon S3 Files, not a universal S3 or third-party FUSE troubleshooting skill. Preserve evidence before any recovery operation."
+    },
+    {
+      "id": "aws-lambda-timeouts", "name": "AWS Lambda Timeout Debugging (official)", "type": "skill", "publisher": "AWS",
+      "description": "Trace Lambda timeouts through function configuration, logs, metrics, VPC paths, cold starts, and downstream dependencies.",
+      "providers": ["aws"], "categories": ["troubleshooting", "observability", "networking"], "tags": ["lambda", "timeout", "serverless", "cloudwatch", "cold-start"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/serverless-skills/debugging-lambda-timeouts",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill, an exact function/version and time window, and scoped Lambda and CloudWatch inspection permissions.",
+      "permissions": "Log queries can reveal request data and incur costs. Invocations, timeout/memory changes, and network remediation need separate approval.",
+      "notes": "Increasing the timeout is not proof of fixing the cause. Bound diagnostic queries and distinguish observed evidence from hypotheses."
+    },
+    {
+      "id": "aws-systems-manager-skill", "name": "AWS Systems Manager (official)", "type": "skill", "publisher": "AWS",
+      "description": "Navigate managed-node onboarding, Session Manager, Run Command, State Manager, and Patch Manager workflows.",
+      "providers": ["aws"], "categories": ["automation", "linux", "reliability"], "tags": ["ssm", "systems-manager", "patching", "session-manager", "fleet"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/operations-skills/aws-systems-manager",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full dispatcher and companion references, a compatible client, confirmed target nodes, and task-specific Systems Manager permissions.",
+      "permissions": "Run Command can execute remotely. Patching, associations, schedules, sessions, and onboarding can alter a fleet and its access configuration.",
+      "notes": "Treat node inventory, maintenance windows, reboots, rollout limits, and rollback constraints as explicit approvals, not defaults implied by loading the skill."
+    },
+    {
+      "id": "aws-vpc-endpoints-skill", "name": "AWS Private VPC Endpoints (official)", "type": "skill", "publisher": "AWS",
+      "description": "Plan interface and gateway endpoints for private AWS service connectivity, including routing, security groups, and DNS.",
+      "providers": ["aws"], "categories": ["networking", "iac", "security"], "tags": ["privatelink", "vpc", "endpoints", "dns", "s3", "dynamodb"],
+      "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/networking-and-content-delivery-skills/configuring-vpc-endpoints-for-private-aws-service-access",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete skill, an explicit VPC/subnet/service scope, and authorized access to inspect or change the chosen network resources.",
+      "permissions": "Endpoint creation can incur charges; endpoint policies, route tables, DNS, and security-group changes can disrupt service access.",
+      "notes": "Review interface versus gateway behavior, service/region availability, and DNS impact before applying. Private connectivity does not replace IAM authorization."
+    },
+    {
+      "id": "aws-cdk-python-setup", "name": "AWS CDK Python Setup (community)", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Set up a Python CDK project, its local environment, dependencies, and AWS deployment prerequisites.",
+      "providers": ["aws"], "categories": ["iac", "automation"], "tags": ["cdk", "python", "setup", "virtualenv", "copilot"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/aws-cdk-python-setup",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible skills client, Python, the CDK CLI, and AWS CLI; verify currently supported runtime versions in official CDK documentation.",
+      "permissions": "Setup can install packages and write local project files. Credential configuration, bootstrapping, and deployments require explicit authorization.",
+      "notes": "Community setup guidance, not an AWS-maintained skill. Its minimum-version examples may lag current support; do not install obsolete runtimes or embed long-lived keys."
     }
   ],
   "collections": [
@@ -575,13 +775,23 @@
     },
     {
       "id": "aws-platform", "name": "The AWS platform desk",
-      "description": "Service docs, EKS, network paths, and telemetry. Pick the permissions your work actually needs.",
-      "resources": ["aws-docs", "aws-eks", "aws-network", "aws-cloudwatch", "aws-toolkit"]
+      "description": "Individual AWS skills alongside service docs, EKS, network paths, and telemetry. Choose each permission scope deliberately.",
+      "resources": ["aws-cdk-official", "aws-investigation-skill", "aws-networking-skill", "aws-observability-skill", "aws-docs", "aws-eks", "aws-network", "aws-cloudwatch", "aws-toolkit"]
+    },
+    {
+      "id": "aws-iac-skills", "name": "Build AWS with skills",
+      "description": "Official and community CDK, CloudFormation, SST, and architecture skills. Review each bundle before a deployment.",
+      "resources": ["aws-cdk-official", "aws-cdk-community", "aws-cloudformation-skill", "aws-sst-community", "aws-cdk-python-setup", "aws-serverless-community", "aws-well-architected-skill", "aws-mcp-setup-community"]
+    },
+    {
+      "id": "aws-troubleshooting", "name": "The AWS incident desk",
+      "description": "Evidence-led investigation for Lambda timeouts, EFS mounts, S3 Files, telemetry, and managed Linux nodes.",
+      "resources": ["aws-investigation-skill", "aws-lambda-timeouts", "aws-efs-troubleshooting", "aws-s3-files-troubleshooting", "aws-observability-skill", "aws-systems-manager-skill", "aws-network", "incident-commander"]
     },
     {
       "id": "finops", "name": "Follow the cloud spend",
       "description": "Pricing and billing context across providers. Recommendations, not automatic cost-cutting.",
-      "resources": ["aws-pricing", "aws-billing", "azure-cost", "gke-cost"]
+      "resources": ["aws-cost-operations-community", "aws-billing-skill", "aws-pricing", "aws-billing", "azure-cost", "gke-cost"]
     },
     {
       "id": "google-platform", "name": "The Google Cloud desk",

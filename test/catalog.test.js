@@ -27,6 +27,25 @@ test("collection and config-ready filters never include link-only skills", () =>
   assert.deepEqual(searchResources(catalog.resources, { ids: collection.resources, configReady: true }).map(item => item.id), ["terraform"]);
 });
 
+test("AWS skills are discoverable by operational task without becoming MCP recipes", () => {
+  for (const [query, category, id] of [
+    ["sst", "iac", "aws-sst-community"],
+    ["efs", "troubleshooting", "aws-efs-troubleshooting"],
+    ["lambda timeout", "observability", "aws-lambda-timeouts"],
+    ["agentcore", "delivery", "aws-agentcore-community"]
+  ]) {
+    const filters = { query, category, provider: "aws", type: "skill" };
+    assert.deepEqual(searchResources(catalog.resources, filters).map(resource => resource.id), [id]);
+    assert.deepEqual(searchResources(catalog.resources, { ...filters, configReady: true }), []);
+  }
+  for (const collectionId of ["aws-iac-skills", "aws-troubleshooting", "finops"]) {
+    const collection = catalog.collections.find(item => item.id === collectionId);
+    const skills = searchResources(catalog.resources, { ids: collection.resources, provider: "aws", type: "skill" });
+    assert.ok(skills.some(resource => resource.origin === "vendor"), collectionId);
+    assert.ok(skills.every(resource => !resource.mcp && resource.source.includes("/skills/")), collectionId);
+  }
+});
+
 test("the first catalog page exposes all AI component types, beginning with a readable skill", () => {
   const firstPage = searchResources(catalog.resources).slice(0, 12);
   assert.equal(firstPage[0].id, "linux-performance");
@@ -34,6 +53,7 @@ test("the first catalog page exposes all AI component types, beginning with a re
   for (const category of ["linux", "datacenter", "troubleshooting"]) {
     assert.ok(firstPage.some(resource => resource.categories.includes(category)), category);
   }
+  assert.ok(firstPage.some(resource => resource.type === "skill" && resource.providers.includes("aws")));
 });
 
 test("review sorting includes all matches and preserves the curated catalog order", () => {

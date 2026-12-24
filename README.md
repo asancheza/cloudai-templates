@@ -98,6 +98,22 @@ No fake stars, download counters, or rankings are used.
 The default view uses an explicit editorial `featuredOrder` to surface all AI
 component types rather than putting every MCP ahead of skills and runbooks.
 
+### AWS skills, not only MCPs
+
+The catalog includes individual skills from the official AWS toolkit,
+[zxkane/aws-skills](https://github.com/zxkane/aws-skills), and Awesome Copilot.
+Filter by `--provider aws --type skill`, or use the website's **AWS skills**
+shortcut. Official and community entries stay distinct, with source links,
+licenses, companion-skill requirements, and account/write-impact caveats.
+The AWS IaC and incident collections combine relevant skills with existing tools.
+
+Coverage includes CDK, CloudFormation, SST, cost operations, serverless,
+AgentCore, networking, IAM, Well-Architected review, Systems Manager, EFS,
+S3 Files, and Lambda timeout investigation. This is a reviewed subset, not an
+exhaustive AWS registry. The official toolkit remains one bundle entry alongside
+its selected individual skills; mirrored plugin copies are not additional skills.
+No upstream skill content is repackaged, installed, or executed.
+
 Discovery included [GitHub Agent Finder](https://agentfinder.github.com), web
 search, and primary sources including [AWS Labs](https://github.com/awslabs/mcp),
 [AWS](https://github.com/aws/agent-toolkit-for-aws),

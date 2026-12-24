@@ -131,7 +131,7 @@ function renderCollections() {
     return `<button class="collection-card" data-collection="${collection.id}">
       <div class="collection-art" aria-hidden="true">${resources.slice(0, 3).map(resourceIcon).join("")}</div>
       <h3>${escape(collection.name)}</h3><p>${escape(collection.description)}</p>
-      <footer><span>${resources.length} resources / 0${index + 1}</span><span>Explore collection ↗</span></footer>
+      <footer><span>${resources.length} resources / ${String(index + 1).padStart(2, "0")}</span><span>Explore collection ↗</span></footer>
     </button>`;
   }).join("");
 }
