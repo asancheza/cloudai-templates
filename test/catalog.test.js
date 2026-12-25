@@ -63,6 +63,25 @@ test("storage, recovery, and non-AWS operations are independently discoverable",
   assert.ok(resources.some(resource => resource.id === "gke-backup-dr" && resource.origin === "vendor"));
 });
 
+test("private-cloud integrations and manual runbooks preserve distinct configuration behavior", () => {
+  const resources = searchResources(catalog.resources, { provider: "onprem", category: "virtualization" });
+  assert.deepEqual(resources.map(resource => resource.id).sort(),
+    ["openstack-mcp", "proxmox-mcp", "virtualization-triage"]);
+  assert.deepEqual(searchResources(catalog.resources,
+    { provider: "onprem", category: "virtualization", configReady: true }), []);
+  const network = searchResources(catalog.resources, { query: "arista", category: "networking" });
+  assert.deepEqual(network.map(resource => resource.id), ["arista-eos-mcp"]);
+  const backup = searchResources(catalog.resources, { query: "simplebackups", category: "recovery", configReady: true });
+  assert.deepEqual(backup.map(resource => resource.id), ["simplebackups"]);
+  for (const client of ["claude", "cursor", "vscode"]) {
+    const config = JSON.parse(generateConfig(backup, client));
+    const servers = config[client === "vscode" ? "servers" : "mcpServers"];
+    assert.deepEqual(Object.keys(servers), ["simplebackups"]);
+    assert.equal(servers.simplebackups.url, "https://mcp.simplebackups.ai/mcp");
+    assert.equal(servers.simplebackups.env, undefined);
+  }
+});
+
 test("the first catalog page exposes all AI component types, beginning with a readable skill", () => {
   const firstPage = searchResources(catalog.resources).slice(0, 12);
   assert.equal(firstPage[0].id, "linux-performance");

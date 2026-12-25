@@ -124,11 +124,18 @@ database, and recovery skills. Filter with `--category storage` or
 includes an original review runbook that separates backup success from tested
 recoverability and measured RPO/RTO.
 
-Coverage is still partial: VMware/Proxmox/OpenStack operations, Ceph/SAN/NAS,
-dedicated backup products, on-prem network-device automation, and deeper
-database incident response need more reviewed resources. A cloud VM skill is
-not a substitute for hypervisor operations; a query-development skill is not
-a database recovery procedure. The catalog does not claim completeness.
+The **Virtualization & private cloud** filter now includes community
+Proxmox and OpenStack MCPs and an original hypervisor incident runbook.
+Ceph has an original health/capacity checklist, not a claimed MCP integration.
+The network-device collection combines change-review guidance, NetBox, and a
+community Arista EOS MCP. SimpleBackups has a hosted HTTP recipe with separate
+OAuth sign-in; it does not install anything or authorize backup changes.
+
+Coverage is still partial: VMware-specific integrations, SAN/NAS procedures,
+broader network vendors, additional backup products, and deeper database
+incident response need review. Community integrations are not vendor-certified;
+source verification is not live testing. A diagnosis runbook is not an
+executable platform integration. The catalog does not claim completeness.
 
 Discovery included [GitHub Agent Finder](https://agentfinder.github.com), web
 search, and primary sources including [AWS Labs](https://github.com/awslabs/mcp),

@@ -4,7 +4,7 @@ import { generateConfig, clients } from "./lib/config.js";
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const providerLabels = { aws: "AWS", azure: "Azure", gcp: "Google Cloud", cloudflare: "Cloudflare", agnostic: "Cross-platform", onprem: "On-prem / datacenter" };
-const categoryLabels = { linux: "Linux & systemd", troubleshooting: "Troubleshooting", datacenter: "Datacenter & bare metal", automation: "Ansible & automation", reliability: "SRE & reliability", storage: "Storage & volumes", recovery: "Backup & recovery", kubernetes: "Kubernetes", iac: "Infrastructure as code", observability: "Observability", finops: "FinOps & costs", networking: "Networking", security: "Security & identity", delivery: "CI/CD & GitOps", databases: "Databases" };
+const categoryLabels = { linux: "Linux & systemd", troubleshooting: "Troubleshooting", datacenter: "Datacenter & bare metal", virtualization: "Virtualization & private cloud", automation: "Ansible & automation", reliability: "SRE & reliability", storage: "Storage & volumes", recovery: "Backup & recovery", kubernetes: "Kubernetes", iac: "Infrastructure as code", observability: "Observability", finops: "FinOps & costs", networking: "Networking", security: "Security & identity", delivery: "CI/CD & GitOps", databases: "Databases" };
 const typeLabels = { mcp: "MCP servers", skill: "Skills", agent: "Agents", runbook: "Runbooks", toolkit: "Toolkits" };
 const typeBadges = { mcp: "MCP", skill: "SKILL", agent: "AGENT BRIEF", runbook: "RUNBOOK", toolkit: "TOOLKIT" };
 const componentInfo = {
@@ -15,7 +15,7 @@ const componentInfo = {
   toolkit: ["Provider-curated building blocks", "Skills and integrations, together.", "{ }"]
 };
 const originLabels = { vendor: "Vendor-maintained", project: "Project-maintained", original: "CloudAI original" };
-const symbols = { linux: ">_", troubleshooting: "?", datacenter: "▤", automation: "⚙", reliability: "↗", storage: "▤", recovery: "⤴", kubernetes: "⎈", iac: "{ }", observability: "↗", finops: "$", networking: "⌘", security: "◇", delivery: "⤴", databases: "▤" };
+const symbols = { linux: ">_", troubleshooting: "?", datacenter: "▤", virtualization: "◇", automation: "⚙", reliability: "↗", storage: "▤", recovery: "⤴", kubernetes: "⎈", iac: "{ }", observability: "↗", finops: "$", networking: "⌘", security: "◇", delivery: "⤴", databases: "▤" };
 const reviewMode = document.body.dataset.page === "catalog";
 const defaultSort = reviewMode ? "name" : "curated";
 const state = { query: "", type: "", provider: "", category: "", collection: "", configReady: false, sort: defaultSort, limit: 12, detailId: "" };

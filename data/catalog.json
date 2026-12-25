@@ -905,6 +905,77 @@
       "requirements": "A confirmed service/data scope, existing backup inventory, recovery objectives, and sanitized evidence of prior restore exercises.",
       "permissions": "Review-only. No backup deletion, restore execution, key retrieval, production overwrite, failover, or traffic cutover is authorized.",
       "notes": "A successful backup job does not prove recovery. Restore exercises require a separately approved isolated target and product-specific procedures."
+    },
+    {
+      "id": "proxmox-mcp", "name": "Proxmox VE & Datacenter MCP", "type": "mcp", "publisher": "ry-ops",
+      "description": "Inspect Proxmox guests, hosts, storage, Ceph, and optional Datacenter Manager resources through a community MCP server.",
+      "providers": ["onprem"], "categories": ["virtualization", "datacenter", "storage", "recovery"], "tags": ["proxmox", "pve", "pdm", "vm", "lxc", "ceph", "backup"],
+      "origin": "project", "source": "https://github.com/ry-ops/proxmox-mcp-server",
+      "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "A reviewed upstream release or container, Python/uv or Docker, a reachable Proxmox instance, and a scoped API token with verified TLS.",
+      "permissions": "Power, migration, disk, snapshot, guest-agent, network, and Ceph operations can disrupt guests or data. Read-only mode and protected guests do not replace Proxmox ACLs.",
+      "notes": "Not Proxmox-maintained. The similarly named PyPI package is a different project: use this repository's release instructions. Do not copy broad-token examples or disable TLS checks."
+    },
+    {
+      "id": "openstack-mcp", "name": "OpenStack MCP (community)", "type": "mcp", "publisher": "OpenStack Korea community",
+      "description": "Explore compute, images, identity, networking, and block storage using an OpenStack SDK-based MCP server.",
+      "providers": ["onprem"], "categories": ["virtualization", "datacenter", "networking", "storage"], "tags": ["openstack", "nova", "neutron", "cinder", "keystone"],
+      "origin": "project", "source": "https://github.com/openstack-kr/python-openstackmcp-server",
+      "license": "Apache-2.0", "checkedAt": "2026-12-25",
+      "requirements": "Python 3.10+, upstream setup, and a private clouds.yaml with explicitly scoped cloud, project, domain, and region access.",
+      "permissions": "Tools include server creation, deletion, actions, updates, and volume attachment. Capabilities inherit the OpenStack identity and are not universally read-only.",
+      "notes": "Community project, not a certified OpenStack integration. Protect clouds.yaml and prefer least-privilege identities. No guessed credential or cloud-name recipe is exported."
+    },
+    {
+      "id": "arista-eos-mcp", "name": "Arista EOS MCP (community)", "type": "mcp", "publisher": "clearminds",
+      "description": "Inspect and manage Arista EOS switches through a community eAPI-based MCP server.",
+      "providers": ["onprem"], "categories": ["networking", "automation", "datacenter"], "tags": ["arista", "eos", "eapi", "switch", "network-device"],
+      "origin": "project", "source": "https://github.com/clearminds/clr-arista-mcp",
+      "license": "MIT (declared in upstream package metadata)", "checkedAt": "2026-12-25",
+      "requirements": "Python 3.11+, reviewed upstream packaging, reachable EOS management interfaces, and an authorized device identity.",
+      "permissions": "Configuration commands can change switches. The upstream read-only option defaults to false; device AAA and command authorization remain necessary.",
+      "notes": "Not Arista-maintained or live-tested here. Review credential-file permissions, transport security, tool scope, and read-only settings before connecting."
+    },
+    {
+      "id": "simplebackups", "name": "SimpleBackups MCP", "type": "mcp", "publisher": "SimpleBackups",
+      "description": "Review backup health, failed runs, logs, and restore-preparation information from the hosted SimpleBackups service.",
+      "providers": ["agnostic"], "categories": ["recovery", "storage", "databases"], "tags": ["backup", "restore", "logs", "oauth", "hosted"],
+      "origin": "vendor", "source": "https://github.com/UnionLab/simplebackups-mcp",
+      "license": "Hosted-service terms; no open-source server license specified", "checkedAt": "2026-12-25",
+      "requirements": "A SimpleBackups account with configured backups and a client supporting streamable HTTP and the service's OAuth sign-in.",
+      "permissions": "Exposes backup inventory and logs. Run, pause, and resume tools change backup coverage or trigger jobs; account permissions and explicit approvals apply.",
+      "notes": "The repository documents a hosted service, not downloadable server code. Restore preparation is not restore execution or proof of recoverability. OAuth/client behavior is not integration-tested here.",
+      "mcp": { "transport": "http", "url": "https://mcp.simplebackups.ai/mcp" }
+    },
+    {
+      "id": "virtualization-triage", "name": "Hypervisor & VM Incident Triage", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Separate management-plane, host, guest, storage, and migration failures before any hypervisor intervention.",
+      "providers": ["onprem"], "categories": ["virtualization", "troubleshooting", "datacenter"], "tags": ["hypervisor", "vm", "proxmox", "openstack", "vmware", "ha"],
+      "origin": "original", "contentPath": "templates/virtualization-triage.md",
+      "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Confirmed cluster/host/guest identifiers, platform version, service ownership, and authorized existing inventory and telemetry.",
+      "permissions": "Read-first review only. No reset, power action, fencing, migration, evacuation, snapshot, HA change, or guest command is authorized.",
+      "notes": "Platform-neutral reasoning, not a VMware, Proxmox, or OpenStack executable skill. Use the target product's version-specific recovery procedures."
+    },
+    {
+      "id": "ceph-health-triage", "name": "Ceph Health & Capacity Triage", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Correlate health checks, monitor quorum, placement-group state, OSD availability, and capacity before proposing remediation.",
+      "providers": ["onprem"], "categories": ["storage", "troubleshooting", "datacenter"], "tags": ["ceph", "rados", "osd", "pg", "quorum", "capacity"],
+      "origin": "original", "contentPath": "templates/ceph-health-triage.md",
+      "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "The actual Ceph release, sanitized existing health/status evidence, affected pools and clients, and authorized telemetry access.",
+      "permissions": "No OSD removal/reweight, PG repair, pool change, flag setting, health muting, restart, or data deletion is authorized.",
+      "notes": "A diagnosis checklist, not a Ceph MCP integration. Follow documentation for the installed release; a healthy status alone does not prove application integrity."
+    },
+    {
+      "id": "network-change-review", "name": "Network-device Change Review", "type": "skill", "publisher": "CloudAI Templates",
+      "description": "Review switch/router changes for management reachability, routing impact, redundancy, rollback, and bounded validation.",
+      "providers": ["onprem"], "categories": ["networking", "automation", "reliability"], "tags": ["switch", "router", "aaa", "bgp", "vlan", "rollback"],
+      "origin": "original", "contentPath": "templates/network-change-review.md",
+      "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "A sanitized proposed configuration diff, exact device/OS versions, topology context, maintenance scope, and rollback constraints.",
+      "permissions": "Review only. No SSH connection, command execution, commit/save, reload, route policy change, or credential access is authorized.",
+      "notes": "A portable Agent Skills review document, not a device driver. Vendor syntax, commit semantics, and rollback support must be verified separately."
     }
   ],
   "collections": [
@@ -966,12 +1037,22 @@
     {
       "id": "recovery-readiness", "name": "Prove you can recover",
       "description": "Backup scope, storage failures, and restore evidence. Keep recovery planning separate from production restoration.",
-      "resources": ["restore-readiness", "gke-backup-dr", "cloud-sql-basics", "gke-storage-troubleshooting", "linux-storage-pressure", "aws-efs-troubleshooting"]
+      "resources": ["restore-readiness", "simplebackups", "gke-backup-dr", "cloud-sql-basics", "gke-storage-troubleshooting", "linux-storage-pressure", "aws-efs-troubleshooting"]
     },
     {
       "id": "image-and-state-lifecycle", "name": "Images, modules, and existing state",
       "description": "Packer images, minimal container builds, Terraform refactoring, and import plans with explicit change boundaries.",
       "resources": ["packer-aws-ami", "packer-azure-image", "multi-stage-dockerfile", "terraform-module-refactor", "terraform-search-import", "terraform-plan-review"]
+    },
+    {
+      "id": "private-cloud-operations", "name": "The private-cloud operations desk",
+      "description": "Hypervisor incidents, Proxmox/OpenStack inventory, Ceph health, and backup evidence. Inspect before operating.",
+      "resources": ["virtualization-triage", "proxmox-mcp", "openstack-mcp", "ceph-health-triage", "restore-readiness", "datacenter-incident"]
+    },
+    {
+      "id": "network-device-operations", "name": "The network-device change desk",
+      "description": "Inventory, switch/router change review, and an explicitly scoped community EOS integration.",
+      "resources": ["network-change-review", "arista-eos-mcp", "netbox", "linux-network-triage", "ansible-change-review"]
     }
   ]
 }
