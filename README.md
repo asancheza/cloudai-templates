@@ -131,9 +131,24 @@ The network-device collection combines change-review guidance, NetBox, and a
 community Arista EOS MCP. SimpleBackups has a hosted HTTP recipe with separate
 OAuth sign-in; it does not install anything or authorize backup changes.
 
-Coverage is still partial: VMware-specific integrations, SAN/NAS procedures,
-broader network vendors, additional backup products, and deeper database
-incident response need review. Community integrations are not vendor-certified;
+The homepage's **Datacenter** area groups ten subareas: hardware/remote
+management, power/cooling, networks, SAN/NAS, virtualization/private cloud,
+foundational services, backup/continuity, lifecycle/capacity, HPC/GPU, and
+operational security. Each card opens a full-catalog collection and distinguishes
+original review documents from MCP integrations. Seven original runbooks fill
+the previously missing review areas; existing hypervisor, network-change, and
+restore documents complete the set. Cross-cutting workflow tags remain intact.
+
+Use `cloudai search --collection datacenter-hardware`, or
+`cloudai search --collection datacenter-operations` for the complete desk.
+Every subarea has review coverage, not complete executable integration coverage.
+Physical work, electrical interventions, resets, wiping, and configuration
+changes require separate qualified ownership and approved procedures.
+
+Coverage is still partial: dedicated BMC/facilities/array/directory connectors,
+VMware/Hyper-V/Nutanix integrations, scheduler/GPU tooling, broader network
+vendors, additional backup products, vendor-specific recovery, and deeper
+database incident response need review. Community integrations are not vendor-certified;
 source verification is not live testing. A diagnosis runbook is not an
 executable platform integration. The catalog does not claim completeness.
 

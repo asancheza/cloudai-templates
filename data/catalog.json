@@ -899,7 +899,7 @@
     {
       "id": "restore-readiness", "name": "Backup & Restore Readiness Review", "type": "runbook", "publisher": "CloudAI Templates",
       "description": "Review backup scope, RPO/RTO evidence, dependencies, and isolated restore verification before declaring recoverability.",
-      "providers": ["agnostic", "onprem"], "categories": ["recovery", "storage", "reliability"], "tags": ["backup", "restore", "rpo", "rto", "disaster-recovery", "verification"],
+      "providers": ["agnostic", "onprem"], "categories": ["recovery", "storage", "reliability", "datacenter"], "tags": ["backup", "restore", "rpo", "rto", "disaster-recovery", "verification"],
       "origin": "original", "contentPath": "templates/restore-readiness.md",
       "license": "MIT", "checkedAt": "2026-12-24",
       "requirements": "A confirmed service/data scope, existing backup inventory, recovery objectives, and sanitized evidence of prior restore exercises.",
@@ -970,12 +970,75 @@
     {
       "id": "network-change-review", "name": "Network-device Change Review", "type": "skill", "publisher": "CloudAI Templates",
       "description": "Review switch/router changes for management reachability, routing impact, redundancy, rollback, and bounded validation.",
-      "providers": ["onprem"], "categories": ["networking", "automation", "reliability"], "tags": ["switch", "router", "aaa", "bgp", "vlan", "rollback"],
+      "providers": ["onprem"], "categories": ["networking", "automation", "reliability", "datacenter"], "tags": ["switch", "router", "aaa", "bgp", "vlan", "rollback", "leaf-spine", "evpn", "vxlan", "mlag", "mtu", "optics"],
       "origin": "original", "contentPath": "templates/network-change-review.md",
       "license": "MIT", "checkedAt": "2026-12-25",
       "requirements": "A sanitized proposed configuration diff, exact device/OS versions, topology context, maintenance scope, and rollback constraints.",
       "permissions": "Review only. No SSH connection, command execution, commit/save, reload, route policy change, or credential access is authorized.",
       "notes": "A portable Agent Skills review document, not a device driver. Vendor syntax, commit semantics, and rollback support must be verified separately."
+    },
+    {
+      "id": "hardware-management-triage", "name": "Hardware & Remote-management Triage", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Correlate BMC sensors, hardware logs, RAID, firmware context, and host impact before intervention.",
+      "providers": ["onprem"], "categories": ["datacenter", "troubleshooting"], "tags": ["hardware", "redfish", "ipmi", "idrac", "ilo", "bmc", "raid", "firmware"],
+      "origin": "original", "contentPath": "templates/hardware-management-triage.md", "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Authorized existing telemetry, exact asset/model/version, inventory context, and hardware support ownership.",
+      "permissions": "Review only; no BMC reset, power action, firmware update, RAID rebuild, log clearing, or physical intervention.",
+      "notes": "A manual evidence checklist, not a Redfish/IPMI connector or vendor-certified repair procedure."
+    },
+    {
+      "id": "power-cooling-review", "name": "Power & Cooling Incident Review", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Review UPS/PDU alarms, A/B dependencies, environmental trends, and facilities-owned capacity evidence.",
+      "providers": ["onprem"], "categories": ["datacenter", "reliability"], "tags": ["ups", "pdu", "power", "cooling", "temperature", "humidity", "facilities"],
+      "origin": "original", "contentPath": "templates/power-cooling-review.md", "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Existing approved facilities telemetry, dependency diagrams, site-specific limits, and a facilities incident owner.",
+      "permissions": "No electrical work, switching, bypass, load transfer, cooling changes, or shutdown is authorized.",
+      "notes": "Not physical-work guidance. Hazards and interventions require site procedures and qualified personnel; no generic safety thresholds are supplied."
+    },
+    {
+      "id": "san-nas-triage", "name": "SAN & NAS Path Triage", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Trace Fibre Channel, iSCSI, multipath, NFS/SMB, and array dependencies against observed client impact.",
+      "providers": ["onprem"], "categories": ["datacenter", "storage", "troubleshooting"], "tags": ["san", "nas", "fibre-channel", "iscsi", "multipath", "nfs", "smb", "zoning", "lun"],
+      "origin": "original", "contentPath": "templates/san-nas-triage.md", "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Sanitized host/volume/share identifiers, actual array/protocol versions, path topology, and approved telemetry.",
+      "permissions": "No zoning, LUN masking, rescan, remount, repair, failover, deletion, format, or resize is authorized.",
+      "notes": "Vendor-neutral diagnosis, not a NetApp/Dell integration or a storage recovery procedure."
+    },
+    {
+      "id": "datacenter-services-triage", "name": "Foundational-services Triage", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Correlate DNS, DHCP, NTP/PTP, PKI, and LDAP/AD dependencies during infrastructure incidents.",
+      "providers": ["onprem"], "categories": ["datacenter", "networking", "security", "troubleshooting"], "tags": ["dns", "dhcp", "ntp", "ptp", "pki", "ldap", "active-directory"],
+      "origin": "original", "contentPath": "templates/datacenter-services-triage.md", "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Authorized sanitized service evidence, affected client scope, time window, and identity/network owners.",
+      "permissions": "No DNS/DHCP edits, time jumps, key retrieval, certificate issuance, trust change, or directory repair.",
+      "notes": "A cross-service dependency checklist, not a directory, DNS, or certificate-management connector."
+    },
+    {
+      "id": "datacenter-lifecycle-review", "name": "Lifecycle & Capacity Review", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Review inventory reconciliation, admission capacity, maintenance dependencies, spares, and retirement evidence.",
+      "providers": ["onprem"], "categories": ["datacenter", "automation", "reliability"], "tags": ["inventory", "capacity", "n-plus-one", "maintenance", "spares", "decommission", "sanitization"],
+      "origin": "original", "contentPath": "templates/datacenter-lifecycle-review.md", "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Existing inventory, approved capacity assumptions, service/data owners, and maintenance/retention policies.",
+      "permissions": "No provisioning, evacuation, firmware changes, inventory mutation, unplugging, wiping, or disposal.",
+      "notes": "Capacity and retirement review, not an executable provisioning or data-erasure workflow."
+    },
+    {
+      "id": "hpc-gpu-triage", "name": "HPC & GPU Workload Triage", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Separate Slurm scheduling, host pressure, accelerator faults, and NVLink/InfiniBand/RDMA communication issues.",
+      "providers": ["onprem"], "categories": ["datacenter", "troubleshooting", "networking"], "tags": ["hpc", "gpu", "slurm", "nvlink", "infiniband", "rdma", "mig"],
+      "origin": "original", "contentPath": "templates/hpc-gpu-triage.md", "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Sanitized job/node evidence, exact scheduler/driver/device versions, topology, and workload ownership.",
+      "permissions": "No job cancellation, node drain, GPU reset, driver reload, fabric changes, firmware update, or stress testing.",
+      "notes": "Manual diagnosis, not a Slurm/GPU MCP. Benchmarks and vendor error interpretation require separately validated context."
+    },
+    {
+      "id": "datacenter-access-review", "name": "Operational-access Review", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Review management segmentation, bastions, privileged roles, audit evidence, and emergency-access boundaries.",
+      "providers": ["onprem"], "categories": ["datacenter", "security", "reliability"], "tags": ["management", "segmentation", "bastion", "aaa", "privileged-access", "audit", "sanitization"],
+      "origin": "original", "contentPath": "templates/datacenter-access-review.md", "license": "MIT", "checkedAt": "2026-12-25",
+      "requirements": "Approved access diagrams and sanitized control evidence with accountable platform/security owners.",
+      "permissions": "No scanning, exploitation, credential retrieval, account/firewall changes, log deletion, wiping, or emergency activation.",
+      "notes": "An operational control-review checklist, not a penetration test, compliance certification, or security-tool integration."
     }
   ],
   "collections": [
@@ -986,8 +1049,8 @@
     },
     {
       "id": "datacenter-operations", "name": "The datacenter operations desk",
-      "description": "Inventory, IPAM, bare-metal context, and fault domains. For infrastructure that lives in a rack.",
-      "resources": ["netbox", "datacenter-incident", "maas-provisioning", "nvidia-network-triage", "ansible-mcp"]
+      "description": "Ten datacenter subareas: original review documents alongside explicitly scoped infrastructure integrations.",
+      "resources": ["netbox", "datacenter-incident", "maas-provisioning", "nvidia-network-triage", "ansible-mcp", "hardware-management-triage", "power-cooling-review", "san-nas-triage", "datacenter-services-triage", "datacenter-lifecycle-review", "hpc-gpu-triage", "datacenter-access-review", "network-change-review", "arista-eos-mcp", "virtualization-triage", "proxmox-mcp", "openstack-mcp", "ceph-health-triage", "restore-readiness"]
     },
     {
       "id": "sre-change-management", "name": "Ship it. Keep it reliable.",
@@ -1053,6 +1116,56 @@
       "id": "network-device-operations", "name": "The network-device change desk",
       "description": "Inventory, switch/router change review, and an explicitly scoped community EOS integration.",
       "resources": ["network-change-review", "arista-eos-mcp", "netbox", "linux-network-triage", "ansible-change-review"]
+    },
+    {
+      "id": "datacenter-hardware", "name": "Hardware & remote management",
+      "description": "BMC, Redfish/IPMI, hardware logs, RAID, and firmware context. Original review coverage; dedicated connectors remain pending.",
+      "resources": ["hardware-management-triage", "netbox"]
+    },
+    {
+      "id": "datacenter-facilities", "name": "Power & cooling",
+      "description": "UPS/PDU, A/B dependencies, and environmental evidence. Manual review only; facilities integrations remain pending.",
+      "resources": ["power-cooling-review", "datacenter-incident"]
+    },
+    {
+      "id": "datacenter-networks", "name": "Networks & connectivity",
+      "description": "Fabric, switch/router changes, inventory, and community EOS tooling. Other vendor integrations remain pending.",
+      "resources": ["network-change-review", "arista-eos-mcp", "netbox", "nvidia-network-triage"]
+    },
+    {
+      "id": "datacenter-storage", "name": "SAN/NAS & storage",
+      "description": "Block/file path diagnosis and Ceph health. Original checklists; dedicated array integrations remain pending.",
+      "resources": ["san-nas-triage", "ceph-health-triage", "proxmox-mcp"]
+    },
+    {
+      "id": "datacenter-virtualization", "name": "Virtualization & private cloud",
+      "description": "Hypervisor review and community Proxmox/OpenStack MCPs. VMware, Hyper-V, and Nutanix connectors remain pending.",
+      "resources": ["virtualization-triage", "proxmox-mcp", "openstack-mcp"]
+    },
+    {
+      "id": "datacenter-services", "name": "Foundational services",
+      "description": "DNS/DHCP, time, PKI, and directory dependencies. Original review coverage; service-specific connectors remain pending.",
+      "resources": ["datacenter-services-triage"]
+    },
+    {
+      "id": "datacenter-recovery", "name": "Backup & continuity",
+      "description": "RPO/RTO and restore evidence alongside Proxmox backup context. Dedicated Veeam, restic/Borg, and failover procedures remain pending.",
+      "resources": ["restore-readiness", "proxmox-mcp"]
+    },
+    {
+      "id": "datacenter-lifecycle", "name": "Lifecycle & capacity",
+      "description": "Admission, maintenance, spares, retirement, inventory, and provisioning context. No physical or destructive workflow is executed.",
+      "resources": ["datacenter-lifecycle-review", "netbox", "maas-provisioning", "ansible-mcp"]
+    },
+    {
+      "id": "datacenter-hpc", "name": "HPC & GPU",
+      "description": "Scheduler, accelerator, and fabric diagnosis. Original triage plus NVIDIA network guidance; scheduler/GPU connectors remain pending.",
+      "resources": ["hpc-gpu-triage", "nvidia-network-triage"]
+    },
+    {
+      "id": "datacenter-security", "name": "Operational security",
+      "description": "Management isolation, privileged access, audit, and retirement controls. Review coverage, not a compliance audit or security connector.",
+      "resources": ["datacenter-access-review", "network-change-review", "datacenter-lifecycle-review"]
     }
   ]
 }

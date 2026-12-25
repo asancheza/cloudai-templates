@@ -136,6 +136,19 @@ function renderCollections() {
   }).join("");
 }
 
+function renderDatacenter() {
+  const subareas = catalog.collections.filter(collection => collection.id.startsWith("datacenter-") && collection.id !== "datacenter-operations");
+  $("#datacenter-grid").innerHTML = subareas.map(collection => {
+    const resources = collection.resources.map(id => catalog.resources.find(resource => resource.id === id));
+    const originals = resources.filter(resource => resource.origin === "original").length;
+    const integrations = resources.filter(resource => resource.type === "mcp").length;
+    return `<a class="collection-card" data-datacenter-area="${collection.id}" href="./catalog.html?collection=${collection.id}">
+      <h3>${escape(collection.name)}</h3><p>${escape(collection.description)}</p>
+      <footer><span>${resources.length} resources · ${originals} original · ${integrations} MCP</span><span>Review ↗</span></footer>
+    </a>`;
+  }).join("");
+}
+
 function renderSelection() {
   $("#selection-tray").hidden = !selected.size;
   $("#selection-count").textContent = `${selected.size} server${selected.size === 1 ? "" : "s"} selected`;
@@ -299,6 +312,7 @@ async function init() {
     renderFilters();
     renderCatalog();
     if ($("#collections-grid")) renderCollections();
+    if ($("#datacenter-grid")) renderDatacenter();
     bindEvents();
     if (initialResource) await showResource(initialResource);
   } catch (error) {

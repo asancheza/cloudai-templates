@@ -24,6 +24,15 @@ For routing policies, review affected prefixes, direction, ordering, defaults,
 and unintended redistribution or filtering. For ACLs, review both permitted
 and denied flows, including management and control-plane dependencies.
 
+For leaf-spine fabrics, distinguish underlay reachability from EVPN/VXLAN
+overlay state. Review tenant/VNI mapping, route advertisement, and MTU across
+the full path. Correlate loss/error counters with optics and link observations;
+do not infer a faulty transceiver from a single counter.
+
+For MLAG or equivalent redundancy, identify peer-link and keepalive fault
+domains, consistency evidence, and behavior during a peer loss. Vendor-specific
+semantics and storage/cluster dependencies must be confirmed before changes.
+
 ## Define bounded verification
 
 Require pre/post observations for the intended traffic and unaffected

@@ -82,6 +82,31 @@ test("private-cloud integrations and manual runbooks preserve distinct configura
   }
 });
 
+test("all ten datacenter subareas retain real review resources and transverse discovery", () => {
+  const subareas = catalog.collections.filter(collection => collection.id.startsWith("datacenter-")
+    && collection.id !== "datacenter-operations");
+  assert.deepEqual(subareas.map(collection => collection.id).sort(), [
+    "datacenter-facilities", "datacenter-hardware", "datacenter-hpc", "datacenter-lifecycle",
+    "datacenter-networks", "datacenter-recovery", "datacenter-security", "datacenter-services",
+    "datacenter-storage", "datacenter-virtualization"
+  ]);
+  const desk = catalog.collections.find(collection => collection.id === "datacenter-operations");
+  for (const subarea of subareas) {
+    const resources = searchResources(catalog.resources, { ids: subarea.resources, category: "datacenter" });
+    assert.equal(resources.length, subarea.resources.length, subarea.id);
+    assert.ok(resources.some(resource => resource.origin === "original" && resource.contentPath), subarea.id);
+    assert.ok(resources.every(resource => desk.resources.includes(resource.id)), subarea.id);
+    assert.ok(resources.filter(resource => resource.origin === "original").every(resource => !resource.mcp), subarea.id);
+  }
+  for (const [id, category] of [
+    ["san-nas-triage", "storage"], ["restore-readiness", "recovery"],
+    ["network-change-review", "networking"], ["datacenter-access-review", "security"]
+  ]) {
+    assert.ok(searchResources(catalog.resources, { category, ids: desk.resources })
+      .some(resource => resource.id === id));
+  }
+});
+
 test("the first catalog page exposes all AI component types, beginning with a readable skill", () => {
   const firstPage = searchResources(catalog.resources).slice(0, 12);
   assert.equal(firstPage[0].id, "linux-performance");
