@@ -46,6 +46,23 @@ test("AWS skills are discoverable by operational task without becoming MCP recip
   }
 });
 
+test("storage, recovery, and non-AWS operations are independently discoverable", () => {
+  for (const [filters, id] of [
+    [{ provider: "gcp", category: "recovery", query: "gke" }, "gke-backup-dr"],
+    [{ provider: "gcp", category: "storage", query: "troubleshooting" }, "gke-storage-troubleshooting"],
+    [{ provider: "azure", category: "troubleshooting", query: "health" }, "azure-resource-health"],
+    [{ provider: "onprem", category: "linux", query: "centos" }, "centos-linux-triage"],
+    [{ category: "databases", query: "postgresql query" }, "postgresql-optimization"]
+  ]) {
+    assert.deepEqual(searchResources(catalog.resources, filters).map(resource => resource.id), [id]);
+    assert.deepEqual(searchResources(catalog.resources, { ...filters, configReady: true }), []);
+  }
+  const collection = catalog.collections.find(item => item.id === "recovery-readiness");
+  const resources = searchResources(catalog.resources, { ids: collection.resources });
+  assert.ok(resources.some(resource => resource.id === "restore-readiness" && resource.type === "runbook"));
+  assert.ok(resources.some(resource => resource.id === "gke-backup-dr" && resource.origin === "vendor"));
+});
+
 test("the first catalog page exposes all AI component types, beginning with a readable skill", () => {
   const firstPage = searchResources(catalog.resources).slice(0, 12);
   assert.equal(firstPage[0].id, "linux-performance");

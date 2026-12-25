@@ -114,6 +114,22 @@ exhaustive AWS registry. The official toolkit remains one bundle entry alongside
 its selected individual skills; mirrored plugin copies are not additional skills.
 No upstream skill content is repackaged, installed, or executed.
 
+### Broader infrastructure coverage and remaining gaps
+
+The catalog also includes distribution-specific Linux triage, PostgreSQL query
+guidance, container-image review, Azure deployment and health workflows, Packer
+image builds, Terraform refactoring/import, and Google storage, maintenance,
+database, and recovery skills. Filter with `--category storage` or
+`--category recovery` for the new operational areas. The recovery collection
+includes an original review runbook that separates backup success from tested
+recoverability and measured RPO/RTO.
+
+Coverage is still partial: VMware/Proxmox/OpenStack operations, Ceph/SAN/NAS,
+dedicated backup products, on-prem network-device automation, and deeper
+database incident response need more reviewed resources. A cloud VM skill is
+not a substitute for hypervisor operations; a query-development skill is not
+a database recovery procedure. The catalog does not claim completeness.
+
 Discovery included [GitHub Agent Finder](https://agentfinder.github.com), web
 search, and primary sources including [AWS Labs](https://github.com/awslabs/mcp),
 [AWS](https://github.com/aws/agent-toolkit-for-aws),

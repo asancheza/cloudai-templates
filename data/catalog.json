@@ -499,7 +499,7 @@
     {
       "id": "linux-storage-pressure", "name": "Linux Storage Pressure", "type": "skill", "publisher": "CloudAI Templates",
       "description": "Distinguish full filesystems, inode exhaustion, open-deleted files, and slow storage without deleting evidence.",
-      "providers": ["agnostic"], "categories": ["linux", "troubleshooting", "datacenter"], "tags": ["disk", "inodes", "filesystem", "storage", "io"],
+      "providers": ["agnostic"], "categories": ["linux", "troubleshooting", "datacenter", "storage"], "tags": ["disk", "inodes", "filesystem", "storage", "io"],
       "origin": "original", "contentPath": "templates/linux-storage-pressure.md",
       "license": "MIT", "checkedAt": "2026-12-22",
       "requirements": "An explicit mount/device scope and authorized read access; filesystem walks must be bounded and approved.",
@@ -689,7 +689,7 @@
     {
       "id": "aws-efs-troubleshooting", "name": "Amazon EFS Troubleshooting (official)", "type": "skill", "publisher": "AWS",
       "description": "Diagnose EFS mount failures, NFS timeouts, permission errors, throughput limits, and burst-credit exhaustion.",
-      "providers": ["aws"], "categories": ["troubleshooting", "linux", "networking"], "tags": ["efs", "nfs", "storage", "mount", "performance"],
+      "providers": ["aws"], "categories": ["troubleshooting", "linux", "networking", "storage"], "tags": ["efs", "nfs", "storage", "mount", "performance"],
       "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/storage-skills/troubleshooting-efs",
       "license": "Apache-2.0", "checkedAt": "2026-12-24",
       "requirements": "The full skill, an exact filesystem/client scope, and authorized EFS, EC2 network, telemetry, and host inspection access as needed.",
@@ -699,7 +699,7 @@
     {
       "id": "aws-s3-files-troubleshooting", "name": "Amazon S3 Files Troubleshooting (official)", "type": "skill", "publisher": "AWS",
       "description": "Investigate S3 Files mount, access, synchronization, conflict, and performance problems.",
-      "providers": ["aws"], "categories": ["troubleshooting", "linux"], "tags": ["s3", "s3-files", "storage", "mount", "synchronization"],
+      "providers": ["aws"], "categories": ["troubleshooting", "linux", "storage"], "tags": ["s3", "s3-files", "storage", "mount", "synchronization"],
       "origin": "vendor", "source": "https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/storage-skills/troubleshooting-s3-files",
       "license": "Apache-2.0", "checkedAt": "2026-12-24",
       "requirements": "An actual S3 Files environment, the complete skill, and authorized access to its filesystem, backing S3 resources, and relevant host diagnostics.",
@@ -745,6 +745,166 @@
       "requirements": "A compatible skills client, Python, the CDK CLI, and AWS CLI; verify currently supported runtime versions in official CDK documentation.",
       "permissions": "Setup can install packages and write local project files. Credential configuration, bootstrapping, and deployments require explicit authorization.",
       "notes": "Community setup guidance, not an AWS-maintained skill. Its minimum-version examples may lag current support; do not install obsolete runtimes or embed long-lived keys."
+    },
+    {
+      "id": "arch-linux-triage", "name": "Arch Linux Triage", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Investigate rolling-release issues with pacman, systemd, update context, and explicit rollback considerations.",
+      "providers": ["agnostic", "onprem"], "categories": ["linux", "troubleshooting"], "tags": ["arch", "pacman", "systemd", "kernel"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/arch-linux-triage",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible skill client, confirmed distribution/version, and adaptation of the upstream input placeholders.",
+      "permissions": "Package updates, service operations, kernel changes, and reboot suggestions need separate approval.",
+      "notes": "Community guidance, not distribution support. Confirm update history and recovery options before executing any remediation."
+    },
+    {
+      "id": "centos-linux-triage", "name": "CentOS Linux Triage", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Investigate CentOS service, package, SELinux, and firewall issues with release-aware RHEL-family tooling.",
+      "providers": ["agnostic", "onprem"], "categories": ["linux", "troubleshooting"], "tags": ["centos", "rhel", "selinux", "firewalld", "dnf"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/centos-linux-triage",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client and confirmed CentOS Stream or legacy release; adapt input placeholders.",
+      "permissions": "Package, service, firewall, and SELinux changes are privileged remediation, not passive diagnosis.",
+      "notes": "Legacy CentOS versions may be unsupported. Do not disable security controls or assume instructions transfer unchanged to every RHEL derivative."
+    },
+    {
+      "id": "postgresql-optimization", "name": "PostgreSQL Query & Schema Guidance", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Review PostgreSQL-specific queries, indexes, JSONB, types, and extension patterns.",
+      "providers": ["agnostic"], "categories": ["databases", "troubleshooting"], "tags": ["postgresql", "sql", "indexes", "jsonb", "query"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/postgresql-optimization",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client, sanitized SQL/schema context, and the actual PostgreSQL version.",
+      "permissions": "Example DDL, index creation, and query execution can change data, acquire locks, or create significant load.",
+      "notes": "Development and optimization guidance, not a complete database incident or recovery runbook. Validate recommendations on representative non-production data."
+    },
+    {
+      "id": "multi-stage-dockerfile", "name": "Multi-stage Dockerfile Review", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Design separated build and runtime stages with smaller artifacts, sensible caching, and minimal runtime dependencies.",
+      "providers": ["agnostic"], "categories": ["delivery", "security"], "tags": ["docker", "container", "image", "dockerfile", "build"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/multi-stage-dockerfile",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A compatible client, the Dockerfile and build context, and current runtime support information.",
+      "permissions": "Building images executes Dockerfile steps and may download dependencies. Registry pushes and deployment require separate approval.",
+      "notes": "Some upstream image examples are older. Use supported bases and reviewed digests; smaller images are not proof of security."
+    },
+    {
+      "id": "azure-deployment-preflight", "name": "Azure Deployment Preflight", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Review Bicep deployment syntax, what-if results, provider validation, and permission-related preflight findings.",
+      "providers": ["azure"], "categories": ["iac", "delivery", "security"], "tags": ["bicep", "what-if", "azd", "validation"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/azure-deployment-preflight",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "The complete skill, Azure CLI or azd, a Bicep project, and an explicitly authorized subscription and identity.",
+      "permissions": "Validation may contact Azure. Provisioning and deployment can create or modify resources; a preflight is not deployment approval.",
+      "notes": "Upstream can fall back to validation without RBAC checks. Disclose that limitation rather than claiming permissions were verified or deployment is guaranteed."
+    },
+    {
+      "id": "azure-resource-health", "name": "Azure Resource Health Diagnosis", "type": "skill", "publisher": "Awesome Copilot community",
+      "description": "Correlate a deployed Azure resource's health, telemetry, and logs into a scoped diagnosis and remediation plan.",
+      "providers": ["azure"], "categories": ["troubleshooting", "observability", "reliability"], "tags": ["azure", "health", "logs", "incident"],
+      "origin": "project", "source": "https://github.com/github/awesome-copilot/tree/main/skills/azure-resource-health-diagnose",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "An authenticated Azure MCP integration, an exact target resource/subscription, and relevant telemetry access.",
+      "permissions": "Logs and resource discovery can expose sensitive data. Proposed remediation must remain separate from execution.",
+      "notes": "Community workflow, not an Azure-maintained skill. Do not broaden subscription access when a diagnostic permission is missing."
+    },
+    {
+      "id": "packer-aws-ami", "name": "Packer AWS AMI Builder", "type": "skill", "publisher": "HashiCorp",
+      "description": "Author Packer amazon-ebs image builds with source-image selection and provisioning context.",
+      "providers": ["aws"], "categories": ["iac", "delivery", "linux"], "tags": ["packer", "ami", "images", "ec2", "provisioning"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/agent-skills/tree/main/plugins/packer/skills/aws-ami-builder",
+      "license": "MPL-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete skill, Packer and the Amazon plugin, and an authorized build account/region.",
+      "permissions": "Builds execute provisioners and create compute, disks, and images, incurring costs.",
+      "notes": "HashiCorp-maintained AWS guidance, not an AWS-issued skill. Review source-image owners, plugin versions, credentials, and cleanup before building."
+    },
+    {
+      "id": "packer-azure-image", "name": "Packer Azure Image Builder", "type": "skill", "publisher": "HashiCorp",
+      "description": "Author Packer builds for Azure managed images and Azure Compute Gallery.",
+      "providers": ["azure"], "categories": ["iac", "delivery", "linux"], "tags": ["packer", "images", "compute-gallery", "virtual-machine"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/agent-skills/tree/main/plugins/packer/skills/azure-image-builder",
+      "license": "MPL-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill, Packer and the Azure plugin, and an authorized subscription/resource group and build identity.",
+      "permissions": "Provisioners run code; image builds create compute and storage and incur charges.",
+      "notes": "Review upstream credential examples locally without embedding secrets in templates. Confirm gallery permissions and build cleanup."
+    },
+    {
+      "id": "terraform-module-refactor", "name": "Terraform Module Refactoring", "type": "skill", "publisher": "HashiCorp",
+      "description": "Split monolithic Terraform into reusable modules with interface contracts and a state-migration plan.",
+      "providers": ["agnostic"], "categories": ["iac", "delivery"], "tags": ["terraform", "modules", "refactor", "state", "moved"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/agent-skills/tree/main/plugins/terraform/skills/refactor-module",
+      "license": "MPL-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill, a Terraform project, resource dependencies, and separately authorized access to state needed for migration planning.",
+      "permissions": "State can contain secrets. State moves and apply operations can disrupt managed infrastructure.",
+      "notes": "Review moved blocks and replacement plans, test migration outside production, and do not interpret code refactoring as authorization to change state."
+    },
+    {
+      "id": "terraform-search-import", "name": "Terraform Search & Bulk Import", "type": "skill", "publisher": "HashiCorp",
+      "description": "Discover unmanaged resources with Terraform Search and prepare configuration and state imports.",
+      "providers": ["agnostic"], "categories": ["iac", "automation"], "tags": ["terraform", "import", "inventory", "tfquery", "state"],
+      "origin": "vendor", "source": "https://github.com/hashicorp/agent-skills/tree/main/plugins/terraform/skills/terraform-search-import",
+      "license": "MPL-2.0", "checkedAt": "2026-12-24",
+      "requirements": "Terraform 1.14+ and provider/resource types with list support, companion scripts, and scoped cloud/state access.",
+      "permissions": "Discovery exposes inventory. Import changes state; a subsequent apply can change or destroy resources.",
+      "notes": "Verify provider list-resource support before using examples. Import is not a backup or a guarantee that generated configuration matches production."
+    },
+    {
+      "id": "gke-backup-dr", "name": "GKE Backup & Disaster Recovery", "type": "skill", "publisher": "Google",
+      "description": "Plan Backup for GKE addons, backup/restore plans, encrypted backups, and cluster restoration.",
+      "providers": ["gcp"], "categories": ["recovery", "storage", "kubernetes"], "tags": ["gke", "backup", "restore", "cmek", "disaster-recovery"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/gke-backup-dr",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill including attribution references, a supported GKE environment, and scoped Backup for GKE and key access.",
+      "permissions": "Addon updates, backup plans, and restores modify resources and incur costs. Backups can contain secrets and volume data.",
+      "notes": "Volume data and secrets require explicit plan coverage. This is not a database-backup skill; validate application consistency and restore targets separately."
+    },
+    {
+      "id": "gke-storage-troubleshooting", "name": "GKE Persistent Storage Troubleshooting", "type": "skill", "publisher": "Google",
+      "description": "Investigate attach/mount failures, volume expansion, disk performance, node pressure, and storage-related pod failures.",
+      "providers": ["gcp"], "categories": ["storage", "troubleshooting", "kubernetes"], "tags": ["gke", "pvc", "pv", "csi", "disk", "fuse"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/gke-storage-troubleshooting",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete skill/reference bundle, exact cluster and volume scope, and authorized gcloud/Kubernetes diagnostic access.",
+      "permissions": "Diagnostics expose workload and storage metadata. Credential fetching can write kubeconfig; volume or manifest fixes need separate approval.",
+      "notes": "Upstream starts with read-only diagnosis, but IAM/RBAC remain the boundary. Never delete volumes or recreate pools merely to bypass an attach error."
+    },
+    {
+      "id": "gke-upgrades", "name": "GKE Upgrades & Maintenance", "type": "skill", "publisher": "Google",
+      "description": "Plan Standard or Autopilot upgrades, maintenance windows, disruption limits, and workload verification.",
+      "providers": ["gcp"], "categories": ["kubernetes", "reliability", "delivery"], "tags": ["gke", "upgrade", "pdb", "maintenance", "node-pool"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/gke-upgrades",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill and references, cluster version/mode, release-channel context, and authorized maintenance scope.",
+      "permissions": "Node upgrades and drains can interrupt workloads; surge capacity incurs costs. Maintenance changes are write operations.",
+      "notes": "Verify current service/version behavior, PDBs, stateful recovery, and availability constraints. A generated runbook is not permission to start an upgrade."
+    },
+    {
+      "id": "gce-host-events", "name": "Compute Engine Host-event Investigation", "type": "skill", "publisher": "Google",
+      "description": "Correlate unexpected VM stops, restarts, preemption, and physical host events with audit logs and scheduling context.",
+      "providers": ["gcp"], "categories": ["troubleshooting", "reliability"], "tags": ["gce", "vm", "host-error", "preemption", "maintenance"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/compute-host-events-troubleshooting",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The full skill and attribution references, an exact VM/project/time window, and authorized Compute/logging access.",
+      "permissions": "Logs expose operational metadata. Stop, reset, delete, and scheduling changes are separate potentially disruptive operations.",
+      "notes": "For infrastructure host events, not general application OOM or GKE diagnosis. Preserve Local SSD recovery evidence before proposing VM intervention."
+    },
+    {
+      "id": "cloud-sql-basics", "name": "Cloud SQL Architecture & Provisioning", "type": "skill", "publisher": "Google",
+      "description": "Plan managed PostgreSQL, MySQL, or SQL Server instances with availability, backups, and connectivity context.",
+      "providers": ["gcp"], "categories": ["databases", "recovery", "iac"], "tags": ["cloud-sql", "postgresql", "mysql", "sql-server", "backup"],
+      "origin": "vendor", "source": "https://github.com/google/skills/tree/main/skills/cloud/cloud-sql-basics",
+      "license": "Apache-2.0", "checkedAt": "2026-12-24",
+      "requirements": "The complete reference bundle, a compatible client, and explicitly scoped project and Cloud SQL permissions.",
+      "permissions": "Provisioning creates billable services. Database, connectivity, and availability changes may affect production data and access.",
+      "notes": "Broad administrator roles in examples are not a least-privilege recommendation. This is not a tested database restore procedure."
+    },
+    {
+      "id": "restore-readiness", "name": "Backup & Restore Readiness Review", "type": "runbook", "publisher": "CloudAI Templates",
+      "description": "Review backup scope, RPO/RTO evidence, dependencies, and isolated restore verification before declaring recoverability.",
+      "providers": ["agnostic", "onprem"], "categories": ["recovery", "storage", "reliability"], "tags": ["backup", "restore", "rpo", "rto", "disaster-recovery", "verification"],
+      "origin": "original", "contentPath": "templates/restore-readiness.md",
+      "license": "MIT", "checkedAt": "2026-12-24",
+      "requirements": "A confirmed service/data scope, existing backup inventory, recovery objectives, and sanitized evidence of prior restore exercises.",
+      "permissions": "Review-only. No backup deletion, restore execution, key retrieval, production overwrite, failover, or traffic cutover is authorized.",
+      "notes": "A successful backup job does not prove recovery. Restore exercises require a separately approved isolated target and product-specific procedures."
     }
   ],
   "collections": [
@@ -771,7 +931,7 @@
     {
       "id": "infrastructure-review", "name": "Plan before you apply",
       "description": "Better modules, tested changes, and an explicit look at infrastructure blast radius.",
-      "resources": ["terraform", "terraform-style", "terraform-test", "terraform-policy", "terraform-plan-review"]
+      "resources": ["terraform", "terraform-style", "terraform-test", "terraform-policy", "terraform-plan-review", "terraform-module-refactor", "terraform-search-import"]
     },
     {
       "id": "aws-platform", "name": "The AWS platform desk",
@@ -796,12 +956,22 @@
     {
       "id": "google-platform", "name": "The Google Cloud desk",
       "description": "Provider-aware infrastructure guidance, GKE operations, and a path to Cloud Run.",
-      "resources": ["google-cloud-operator", "gcp-terraform", "gke-troubleshooting", "gke-networking", "cloud-run", "database-toolbox"]
+      "resources": ["google-cloud-operator", "gcp-terraform", "gke-troubleshooting", "gke-networking", "cloud-run", "database-toolbox", "gke-storage-troubleshooting", "gke-upgrades", "gce-host-events", "cloud-sql-basics"]
     },
     {
       "id": "azure-platform", "name": "The Azure platform desk",
       "description": "Azure and AKS tooling, networking guidance, observability, and cost context.",
-      "resources": ["azure", "aks", "azure-networking", "azure-monitor", "azure-cost"]
+      "resources": ["azure", "aks", "azure-networking", "azure-monitor", "azure-cost", "azure-deployment-preflight", "azure-resource-health", "packer-azure-image"]
+    },
+    {
+      "id": "recovery-readiness", "name": "Prove you can recover",
+      "description": "Backup scope, storage failures, and restore evidence. Keep recovery planning separate from production restoration.",
+      "resources": ["restore-readiness", "gke-backup-dr", "cloud-sql-basics", "gke-storage-troubleshooting", "linux-storage-pressure", "aws-efs-troubleshooting"]
+    },
+    {
+      "id": "image-and-state-lifecycle", "name": "Images, modules, and existing state",
+      "description": "Packer images, minimal container builds, Terraform refactoring, and import plans with explicit change boundaries.",
+      "resources": ["packer-aws-ami", "packer-azure-image", "multi-stage-dockerfile", "terraform-module-refactor", "terraform-search-import", "terraform-plan-review"]
     }
   ]
 }
