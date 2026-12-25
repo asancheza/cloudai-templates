@@ -174,8 +174,10 @@ async function showResource(id) {
   if (!resource) { toast("That resource is not in this catalog."); return; }
   state.detailId = id;
   const source = resource.source || `./${resource.contentPath}`;
+  $("#resource-dialog").classList.toggle("has-template", Boolean(resource.contentPath));
   $("#detail-content").innerHTML = `
     <form method="dialog" class="dialog-close"><button class="icon-button" aria-label="Close resource details">×</button></form>
+    <div class="resource-detail-layout"><div class="resource-detail-info">
     <div class="dialog-eyebrow">${escape(originLabels[resource.origin].toUpperCase())} / ${typeBadges[resource.type]}</div>
     ${resourceIcon(resource)}<h2 id="detail-title">${escape(resource.name)}</h2>
     <p class="dialog-description">${escape(resource.description)}</p>
@@ -187,7 +189,7 @@ async function showResource(id) {
       : resource.contentPath ? `<a class="button primary" href="./${resource.contentPath}" download="${resource.id}.md">Download template ↓</a>`
         : `<a class="button primary" href="${escape(source)}" target="_blank" rel="noopener noreferrer">Read upstream setup ↗</a>`}
       <button class="button secondary" id="copy-resource-link">Copy link</button></div>
-    ${resource.contentPath ? '<details class="original-preview"><summary>Read the complete template</summary><pre id="template-content">Loading template...</pre></details>' : ""}`;
+    </div>${resource.contentPath ? '<section class="template-pane" aria-labelledby="template-title"><h3 id="template-title">Complete template</h3><pre id="template-content" tabindex="0" aria-label="Complete template content" aria-busy="true">Loading template...</pre></section>' : ""}</div>`;
   $("#resource-dialog").showModal();
   renderSelection();
   syncURL();
@@ -197,10 +199,17 @@ async function showResource(id) {
       const response = await fetch(`./${resource.contentPath}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const text = await response.text();
-      if (state.detailId === id && $("#template-content")) $("#template-content").textContent = text;
+      if (state.detailId === id && $("#template-content")) {
+        $("#template-content").textContent = text;
+        $("#template-content").setAttribute("aria-busy", "false");
+      }
     } catch (error) {
-      if (state.detailId === id && $("#template-content")) $("#template-content").textContent = `Unable to load template: ${error.message}`;
-      toast(`Unable to load template: ${error.message}`);
+      console.error("CloudAI: template loading failed.", error);
+      if (state.detailId === id && $("#template-content")) {
+        $("#template-content").textContent = `Unable to load template: ${error.message}`;
+        $("#template-content").setAttribute("aria-busy", "false");
+        toast(`Unable to load template: ${error.message}`);
+      }
     }
   }
 }
